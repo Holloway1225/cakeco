@@ -26,7 +26,7 @@
   .header p { font-family: 'Inconsolata', monospace; font-size: 11px; letter-spacing: 3px; color: var(--muted); margin-top: 10px; text-transform: uppercase; }
   .api-section { margin-top: 28px; background: rgba(251,146,60,0.05); border: 1px solid rgba(251,146,60,0.2); border-radius: 14px; padding: 18px; }
   .api-row { display: flex; gap: 8px; align-items: center; }
-  .api-input { flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; color: var(--text); font-family: 'Inconsolata', monospace; font-size: 13px; outline: none; -webkit-appearance: none; }
+  .api-input { flex: 1; min-width: 0; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; color: var(--text); font-family: 'Inconsolata', monospace; font-size: 16px; outline: none; -webkit-appearance: none; }
   .api-input:focus { border-color: var(--accent); }
   .api-toggle { background: rgba(251,146,60,0.1); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; color: var(--accent); font-family: 'Inconsolata', monospace; font-size: 12px; cursor: pointer; white-space: nowrap; }
   .api-hint { font-family: 'Inconsolata', monospace; font-size: 10px; color: rgba(154,122,106,0.7); margin-top: 8px; letter-spacing: 1px; }
@@ -34,50 +34,61 @@
   .section-label { font-family: 'Inconsolata', monospace; font-size: 10px; letter-spacing: 5px; color: var(--accent); text-transform: uppercase; margin: 24px 0 8px; }
   .locked-note { font-family: 'Inconsolata', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-top: 6px; font-style: italic; }
   .icing-hint, .filling-hint { font-family: 'Inconsolata', monospace; font-size: 10px; letter-spacing: 1px; margin-top: 8px; color: var(--green); display: none; }
-  select { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; color: var(--text); font-family: 'Lora', Georgia, serif; font-size: 15px; outline: none; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23fb923c' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; transition: border-color 0.2s; }
+  select { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 36px 14px 16px; color: var(--text); font-family: 'Lora', Georgia, serif; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23fb923c' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; transition: border-color 0.2s; }
   select:focus { border-color: rgba(251,146,60,0.6); }
   select option { background: #1a0f0a; color: var(--text); }
   select:disabled { opacity: 0.4; cursor: not-allowed; }
-  input[type="text"] { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; color: var(--text); font-family: 'Lora', Georgia, serif; font-size: 15px; outline: none; -webkit-appearance: none; transition: border-color 0.2s; }
+  input[type="text"] { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; color: var(--text); font-family: 'Lora', Georgia, serif; font-size: 16px; outline: none; -webkit-appearance: none; transition: border-color 0.2s; }
   input[type="text"]:focus { border-color: rgba(251,146,60,0.6); }
   input::placeholder { color: var(--muted); font-style: italic; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-family: 'Inconsolata', monospace; font-size: 12px; color: var(--muted); }
+  .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
   .generate-btn { width: 100%; margin-top: 28px; padding: 18px; border-radius: 14px; border: none; background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; font-family: 'Inconsolata', monospace; font-size: 14px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; cursor: pointer; box-shadow: 0 0 30px rgba(251,146,60,0.25); transition: all 0.2s; -webkit-appearance: none; }
   .generate-btn:active { transform: scale(0.98); opacity: 0.9; }
   .generate-btn:disabled { background: rgba(251,146,60,0.2); color: var(--muted); box-shadow: none; cursor: not-allowed; }
   .status { font-family: 'Inconsolata', monospace; font-size: 12px; letter-spacing: 2px; color: var(--accent); margin-top: 20px; text-align: center; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); display: none; }
   .status.visible { display: block; }
   .status.error { color: var(--error); border-color: rgba(248,113,113,0.3); }
-  .recipe-box { margin-top: 28px; background: rgba(0,0,0,0.3); border: 1px solid rgba(251,146,60,0.25); border-radius: 16px; padding: 24px; animation: fadeUp 0.4s ease both; }
+  .recipe-box { margin-top: 28px; background: rgba(0,0,0,0.3); border: 1px solid rgba(251,146,60,0.25); border-radius: 16px; padding: 24px; animation: fadeUp 0.4s ease both; overflow-wrap: break-word; }
   .recipe-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; font-style: italic; color: #fed7aa; margin-bottom: 6px; }
+  .recipe-meta { font-family: 'Inconsolata', monospace; font-size: 10px; letter-spacing: 3px; color: var(--muted); margin-bottom: 14px; }
   .flavor-note { font-family: 'Lora', Georgia, serif; font-size: 13px; font-style: italic; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+  .warn-box { border: 1px solid rgba(248,113,113,0.35); background: rgba(248,113,113,0.06); color: #fecaca; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
   .recipe-section { margin-bottom: 20px; }
   .recipe-section-title { font-family: 'Inconsolata', monospace; font-size: 10px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-  .recipe-item { font-family: 'Lora', Georgia, serif; font-size: 14px; color: var(--text); line-height: 1.8; padding: 3px 0; }
+  .recipe-item { font-family: 'Lora', Georgia, serif; font-size: 14px; color: var(--text); line-height: 1.7; padding: 4px 0; }
   .recipe-item::before { content: "•  "; color: var(--accent); }
   .recipe-check::before { content: "☐  "; color: var(--accent); }
-  .bake-badge { display: inline-block; background: rgba(251,146,60,0.12); border: 1px solid rgba(251,146,60,0.3); border-radius: 10px; padding: 10px 16px; font-family: 'Inconsolata', monospace; font-size: 13px; color: #fed7aa; letter-spacing: 2px; margin-bottom: 16px; }
+  .per-pan { display: block; font-family: 'Inconsolata', monospace; font-size: 11px; color: var(--muted); padding-left: 16px; }
+  .step { font-size: 14px; line-height: 1.8; padding: 4px 0 4px 26px; position: relative; }
+  .step b { position: absolute; left: 0; color: var(--accent); font-family: 'Inconsolata', monospace; }
+  .bake-badge { display: inline-block; background: rgba(251,146,60,0.12); border: 1px solid rgba(251,146,60,0.3); border-radius: 10px; padding: 10px 16px; font-family: 'Inconsolata', monospace; font-size: 13px; color: #fed7aa; letter-spacing: 1px; margin-bottom: 16px; line-height: 1.6; }
   .instructions-text { font-family: 'Lora', Georgia, serif; font-size: 14px; color: var(--text); line-height: 1.9; white-space: pre-wrap; }
   .tips-box { background: rgba(251,146,60,0.06); border: 1px solid rgba(251,146,60,0.2); border-radius: 10px; padding: 14px 16px; margin-top: 16px; }
   .tips-text { font-family: 'Lora', Georgia, serif; font-size: 13px; color: #fed7aa; line-height: 1.8; font-style: italic; }
   .shopping-box { margin-top: 16px; background: rgba(52,211,153,0.04); border: 1px solid rgba(52,211,153,0.2); border-radius: 16px; padding: 20px; }
   .shopping-title { font-family: 'Inconsolata', monospace; font-size: 10px; letter-spacing: 4px; color: var(--green); text-transform: uppercase; margin-bottom: 14px; }
-  .copy-btn { padding: 6px 16px; border-radius: 50px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-family: 'Inconsolata', monospace; font-size: 11px; letter-spacing: 2px; cursor: pointer; transition: all 0.2s; -webkit-appearance: none; min-width: 64px; text-align: center; margin-top: 16px; }
+  .copy-btn { padding: 8px 16px; border-radius: 50px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-family: 'Inconsolata', monospace; font-size: 11px; letter-spacing: 2px; cursor: pointer; transition: all 0.2s; -webkit-appearance: none; min-width: 64px; text-align: center; margin-top: 16px; margin-right: 8px; }
   .copy-btn.copied { color: #fed7aa; border-color: var(--accent); }
   .custom-section { margin-top: 28px; background: rgba(249,168,212,0.04); border: 1px solid rgba(249,168,212,0.2); border-radius: 14px; padding: 20px; }
   .custom-title { font-family: 'Inconsolata', monospace; font-size: 10px; letter-spacing: 5px; color: var(--pink); text-transform: uppercase; margin-bottom: 16px; }
   .pricing-box { margin-top: 16px; background: rgba(251,146,60,0.05); border: 1px solid rgba(251,146,60,0.25); border-radius: 16px; padding: 20px; }
   .pricing-title { font-family: 'Inconsolata', monospace; font-size: 10px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; }
-  .pricing-row { display: flex; justify-content: space-between; align-items: center; font-family: 'Lora', Georgia, serif; font-size: 14px; color: var(--text); padding: 5px 0; }
+  .pricing-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: 'Lora', Georgia, serif; font-size: 14px; color: var(--text); padding: 5px 0; }
   .pricing-row-label { color: var(--muted); font-family: 'Inconsolata', monospace; font-size: 12px; letter-spacing: 1px; }
-  .pricing-labor-row { display: flex; align-items: center; gap: 6px; font-family: 'Inconsolata', monospace; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
-  .pricing-input { width: 58px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; color: var(--text); font-family: 'Inconsolata', monospace; font-size: 13px; outline: none; -webkit-appearance: none; text-align: center; }
+  .pricing-labor-row { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-family: 'Inconsolata', monospace; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .pricing-input { width: 66px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; color: var(--text); font-family: 'Inconsolata', monospace; font-size: 16px; outline: none; -webkit-appearance: none; text-align: center; }
   .pricing-input:focus { border-color: var(--accent); }
   .pricing-divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
   .pricing-total-row { display: flex; justify-content: space-between; align-items: center; }
   .pricing-total-label { font-family: 'Inconsolata', monospace; font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; }
   .pricing-total-value { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: #fed7aa; }
   .pricing-per-slice { font-family: 'Inconsolata', monospace; font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-top: 6px; text-align: right; }
+  details { margin-top: 12px; }
+  summary { font-family: 'Inconsolata', monospace; font-size: 11px; letter-spacing: 2px; color: var(--accent); cursor: pointer; padding: 8px 0; }
+  .price-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: 'Inconsolata', monospace; font-size: 12px; color: var(--muted); }
+  .price-row .name { flex: 1; min-width: 0; color: var(--text); }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
   .pulsing { animation: pulse 1.2s ease infinite; }
@@ -95,10 +106,10 @@
   <div class="api-section" style="margin-top:28px">
     <div class="section-label" style="margin-top:0">Groq API Key</div>
     <div class="api-row">
-      <input type="password" id="api-key" class="api-input" placeholder="gsk_...">
-      <button class="api-toggle" onclick="toggleKey()">Show</button>
+      <input type="password" id="api-key" class="api-input" placeholder="gsk_..." autocomplete="off">
+      <button class="api-toggle" id="key-toggle" type="button">Show</button>
     </div>
-    <div class="api-hint">Shared with all Cryptid Static tools — enter once, works everywhere · console.groq.com</div>
+    <div class="api-hint">Only needed for custom flavors · shared with all Cryptid Static tools · console.groq.com</div>
     <div class="api-saved" id="api-saved">✓ Key saved to this browser</div>
   </div>
   <div class="section-label">Cake Flavor</div>
@@ -115,6 +126,7 @@
       <option value="white">White</option>
     </optgroup>
     <optgroup label="Specialty">
+      <option value="milk and cookies">Milk &amp; Cookies</option>
       <option value="reeses">Reese's</option>
       <option value="cookie butter">Cookie Butter</option>
       <option value="blueberry lemon">Blueberry Lemon</option>
@@ -129,7 +141,7 @@
   </select>
   <div class="section-label">Icing</div>
   <select id="icing">
-    <option value="default">🤍 Rich's Better Cream (default)</option>
+    <option value="default">🤍 Rich's Bettercreme (default)</option>
     <option value="cream cheese">🧀 Cream Cheese</option>
     <option value="coconut pecan">🥥 Coconut Pecan</option>
     <option value="chocolate buttercream">🍫 Chocolate Buttercream</option>
@@ -143,19 +155,35 @@
   <div class="section-label">Filling <span style="color:var(--muted);font-size:9px;letter-spacing:2px">(OPTIONAL)</span></div>
   <select id="filling">
     <option value="none">None — use icing between layers</option>
-    <option value="strawberry">🍓 Strawberry Pie Filling</option>
-    <option value="blueberry">🫐 Blueberry Pie Filling</option>
-    <option value="apple">🍎 Apple Pie Filling</option>
-    <option value="peach">🍑 Peach Pie Filling</option>
-    <option value="cherry">🍒 Cherry Pie Filling</option>
-    <option value="lemon curd">🍋 Lemon Curd</option>
-    <option value="cream cheese">🧀 Cream Cheese Filling</option>
-    <option value="nutella">🍫 Nutella</option>
-    <option value="caramel">🍮 Caramel</option>
-    <option value="raspberry">🫐 Raspberry Jam</option>
+    <optgroup label="Pudding Creams">
+      <option value="vanilla cream">🍦 Vanilla Pudding Cream</option>
+      <option value="chocolate cream">🍫 Chocolate Pudding Cream</option>
+      <option value="cheesecake cream">🧀 Cheesecake Pudding Cream</option>
+      <option value="cookies and cream">🖤 Cookies &amp; Cream</option>
+      <option value="milk and cookies">🍪 Milk &amp; Cookies</option>
+      <option value="banana cream">🍌 Banana Pudding</option>
+      <option value="strawberry cheesecake">🍓 Strawberry Cheesecake</option>
+      <option value="peanut butter cream">🥜 Peanut Butter Cream</option>
+      <option value="cookie butter cream">🍪 Cookie Butter Cream</option>
+      <option value="marshmallow cream">☁️ Marshmallow Cream</option>
+    </optgroup>
+    <optgroup label="Fruit, Curd &amp; Classics">
+      <option value="strawberry">🍓 Strawberry Pie Filling</option>
+      <option value="blueberry">🫐 Blueberry Pie Filling</option>
+      <option value="apple">🍎 Apple Pie Filling</option>
+      <option value="peach">🍑 Peach Pie Filling</option>
+      <option value="cherry">🍒 Cherry Pie Filling</option>
+      <option value="lemon curd">🍋 Lemon Curd</option>
+      <option value="cream cheese">🧀 Cream Cheese Filling</option>
+      <option value="nutella">🍫 Nutella</option>
+      <option value="caramel">🍮 Caramel</option>
+      <option value="raspberry">🫐 Raspberry Jam</option>
+      <option value="hot fudge">🍫 Hot Fudge</option>
+    </optgroup>
   </select>
-  <div class="locked-note" id="filling-locked" style="display:none">🔒 This flavor has a built-in filling — locked</div>
+  <div class="locked-note" id="filling-locked" style="display:none"></div>
   <div class="filling-hint" id="filling-hint"></div>
+  <label class="check-row" id="topping-row" style="display:none"><input type="checkbox" id="topping"> Single layer: make the filling as a topping</label>
   <div class="row-2">
     <div>
       <div class="section-label">Pan Size</div>
@@ -178,52 +206,688 @@
       </select>
     </div>
   </div>
-  <button class="generate-btn" id="generate-btn" onclick="generate()">🎂 &nbsp; Generate Recipe</button>
-  <div class="status" id="status"></div>
+  <div class="row-2">
+    <div>
+      <div class="section-label">Filling Amt</div>
+      <select id="fill-amt">
+        <option value="1" selected>Full batch</option>
+        <option value="0.75">¾ batch</option>
+        <option value="0.5">½ batch</option>
+      </select>
+    </div>
+    <div>
+      <div class="section-label">Slice Size</div>
+      <select id="slice">
+        <option value="8">Event 1×2×4″</option>
+        <option value="12" selected>Party 1½×2×4″</option>
+        <option value="16">Big 2×2×4″</option>
+      </select>
+    </div>
+  </div>
+  <label class="check-row"><input type="checkbox" id="decor" checked> Include suggested decoration</label>
+  <button class="generate-btn" id="generate-btn" type="button">🎂 &nbsp; Generate Recipe</button>
+  <div class="status" id="status" role="status"></div>
   <div id="output"></div>
   <div class="custom-section" id="custom-section" style="display:none">
     <div class="custom-title">✨ Custom Flavor</div>
     <div class="section-label" style="margin-top:0">Flavor Name *</div>
-    <input type="text" id="custom-flavor" placeholder="e.g. black forest, cotton candy, key lime...">
+    <input type="text" id="custom-flavor" maxlength="80" placeholder="e.g. black forest, cotton candy, key lime...">
     <div class="section-label">Custom Icing <span style="color:var(--muted);font-size:9px;letter-spacing:2px">(OPTIONAL)</span></div>
-    <input type="text" id="custom-icing" placeholder="e.g. brown butter, lavender, maple cream cheese...">
-    <button class="generate-btn" id="custom-btn" onclick="generateCustom()" style="background:linear-gradient(135deg,#831843,#ec4899);box-shadow:0 0 30px rgba(236,72,153,0.25)">✨ &nbsp; Generate Custom Recipe</button>
+    <input type="text" id="custom-icing" maxlength="100" placeholder="blank = use the icing picked above">
+    <button class="generate-btn" id="custom-btn" type="button" style="background:linear-gradient(135deg,#831843,#ec4899);box-shadow:0 0 30px rgba(236,72,153,0.25)">✨ &nbsp; Generate Custom Recipe</button>
   </div>
 </div>
 <script>
+"use strict";
 const GROQ_URL="https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODEL="openai/gpt-oss-120b";
+const CUP=236.588, TSP=4.929, TBSP=14.787;
 
+/* ── INGREDIENT CATALOG ──
+   unit: base unit (g, ml, count) · style: how it prints · cup: grams per cup
+   pkg: package size in base units · price: default $ per package */
+const ING={};
+function def(key,name,unit,style,pkg,price,pkgName,cup){ING[key]={name,unit,style,pkg,price,pkgName,cup};}
+def('flour','All-purpose flour','g','wt',2268,3.50,'5 lb bag',120);
+def('sugar','Granulated sugar','g','wt',1814,3.50,'4 lb bag',200);
+def('brown','Light brown sugar (packed)','g','wt',907,2.80,'2 lb bag',220);
+def('psugar','Powdered sugar','g','wt',907,2.80,'2 lb bag',120);
+def('cocoa','Unsweetened natural cocoa','g','wt',226,4.50,'8 oz can',85);
+def('bpowder','Baking powder','g','tsp',230,3.00,'8.1 oz can',192);
+def('bsoda','Baking soda','g','tsp',454,1.20,'1 lb box',288);
+def('salt','Fine salt','g','tsp',737,1.00,'26 oz box',288);
+def('pud_vanilla','Instant vanilla pudding mix','count','pkt',1,1.40,'3.4 oz packet');
+def('pud_choc','Instant chocolate pudding mix','count','pkt',1,1.40,'3.9 oz packet');
+def('pud_cheese','Instant cheesecake pudding mix','count','pkt',1,1.50,'3.4 oz packet');
+def('pud_lemon','Instant lemon pudding mix','count','pkt',1,1.40,'3.4 oz packet');
+def('pud_straw','Instant strawberry pudding mix','count','pkt',1,1.60,'3.4 oz packet');
+def('pud_butter','Instant butterscotch pudding mix','count','pkt',1,1.40,'3.4 oz packet');
+def('pud_cc','Instant cookies & cream pudding mix','count','pkt',1,1.50,'4.2 oz packet');
+def('pud_banana','Instant banana cream pudding mix','count','pkt',1,1.40,'3.4 oz packet');
+def('sourcream','Full-fat sour cream','g','wt',454,2.50,'16 oz tub',230);
+def('egg','Large eggs','count','egg',12,3.50,'dozen');
+def('white','Large egg whites','count','white',12,3.50,'dozen eggs');
+def('yolk','Large egg yolks','count','yolk',12,3.50,'dozen eggs');
+def('oil','Vegetable oil','ml','liq',1420,4.50,'48 fl oz bottle');
+def('milk','Whole milk','ml','liq',3785,3.75,'gallon');
+def('buttermilk','Buttermilk','ml','liq',946,2.00,'quart');
+def('water','Hot water','ml','liq',1000,0,'tap');
+def('cream','Heavy cream','ml','liq',473,4.00,'pint');
+def('scm','Sweetened condensed milk','ml','liq',310,2.75,'14 oz can');
+def('evap','Evaporated milk','ml','liq',354,1.60,'12 fl oz can');
+def('vanilla','Vanilla extract','ml','tsp',59,5.00,'2 fl oz bottle');
+def('almond','Almond extract','ml','tsp',59,4.50,'2 fl oz bottle');
+def('lemonext','Lemon extract','ml','tsp',59,4.00,'2 fl oz bottle');
+def('strawext','Strawberry extract','ml','tsp',59,4.00,'2 fl oz bottle');
+def('bananaext','Banana extract','ml','tsp',59,4.00,'2 fl oz bottle');
+def('lemonjuice','Fresh lemon juice','ml','liq',45,0.75,'1 lemon (≈3 tbsp)');
+def('zest','Fresh lemon zest','ml','tsp',15,0.75,'1 lemon (≈1 tbsp)');
+def('vinegar','White vinegar','ml','tsp',473,1.50,'16 fl oz bottle');
+def('color','Red gel food coloring','ml','tsp',30,4.00,'1 fl oz bottle');
+def('espresso','Espresso powder','g','tsp',80,6.00,'jar',96);
+def('cinnamon','Ground cinnamon','g','tsp',67,2.50,'jar',125);
+def('nutmeg','Ground nutmeg','g','tsp',50,3.50,'jar',106);
+def('ginger','Ground ginger','g','tsp',43,3.00,'jar',96);
+def('cloves','Ground cloves','g','tsp',50,4.00,'jar',101);
+def('allspice','Ground allspice','g','tsp',50,3.50,'jar',96);
+def('butter','Unsalted butter','g','wt',454,5.00,'1 lb',227);
+def('creamcheese','Full-fat cream cheese (softened)','g','wt',227,2.50,'8 oz block',232);
+def('coolwhip','Cool Whip (thawed)','g','wt',227,2.25,'8 oz tub',75);
+def('bettercreme',"Rich's Bettercreme, LIQUID (unwhipped)",'ml','liq',825,8.00,'2 lb carton');
+def('pb','Creamy peanut butter','g','wt',454,3.00,'16 oz jar',258);
+def('cookiebutter','Cookie butter (Biscoff) spread','g','wt',400,4.50,'14 oz jar',265);
+def('sdpowder','Freeze-dried strawberries (ground to powder)','g','wt',34,5.00,'1.2 oz bag',100);
+def('strawberries','Fresh strawberries, diced and patted dry','g','wt',454,3.50,'1 lb',165);
+def('blueberries','Fresh blueberries','g','wt',170,3.00,'6 oz pack',150);
+def('peaches','Canned peaches, drained and diced','g','wt',425,2.00,'15 oz can',170);
+def('carrot','Finely shredded carrot','g','wt',454,1.20,'1 lb',110);
+def('pineapple','Crushed pineapple, drained and pressed','g','wt',567,2.00,'20 oz can',240);
+def('banana','Very ripe bananas','count','cnt',1,0.30,'banana');
+def('pecans','Chopped pecans','g','wt',227,6.00,'8 oz bag',110);
+def('coconut','Sweetened shredded coconut','g','wt',396,3.50,'14 oz bag',85);
+def('sprinkles','Rainbow jimmies','g','wt',300,4.00,'jar',160);
+def('minichips','Mini semi-sweet chocolate chips','g','wt',340,3.50,'12 oz bag',180);
+def('chips','Semi-sweet chocolate chips','g','wt',340,3.00,'12 oz bag',170);
+def('germanchoc',"Baker's German's sweet chocolate",'g','wt',113,2.50,'4 oz bar',170);
+def('reeses',"Reese's cups, chopped",'g','wt',340,5.00,'12 oz bag',170);
+def('oreo','Oreo cookies','count','cnt',36,4.50,'family pack');
+def('chipsahoy','Original Chips Ahoy cookies','count','cnt',33,4.00,'13 oz pack');
+def('nilla','Nilla wafers','count','cnt',80,4.00,'11 oz box');
+def('graham','Graham cracker crumbs','g','wt',383,3.00,'box',100);
+def('mallows','Mini marshmallows','g','wt',283,2.00,'10 oz bag',50);
+def('mcreme','Marshmallow creme','g','wt',198,2.00,'7 oz jar',96);
+def('pie_straw','Strawberry pie filling','g','wt',595,3.50,'21 oz can',280);
+def('pie_blue','Blueberry pie filling','g','wt',595,3.50,'21 oz can',280);
+def('pie_apple','Apple pie filling','g','wt',595,3.00,'21 oz can',260);
+def('pie_peach','Peach pie filling','g','wt',595,3.50,'21 oz can',270);
+def('pie_cherry','Cherry pie filling','g','wt',595,3.50,'21 oz can',280);
+def('curd','Lemon curd','g','wt',312,4.50,'11 oz jar',300);
+def('nutella','Nutella','g','wt',371,4.00,'13 oz jar',296);
+def('caramel','Thick caramel sauce','g','wt',340,3.00,'12 oz jar',300);
+def('jam','Raspberry jam','g','wt',340,4.00,'12 oz jar',320);
+def('fudge','Hot fudge sauce','g','wt',340,3.00,'12 oz jar',300);
 
-// Standardized key name: key_groq (shared with all Cryptid Static tools)
-window.addEventListener('load',()=>{
-  const s=localStorage.getItem('key_groq');
-  if(s){document.getElementById('api-key').value=s;document.getElementById('api-saved').style.display='block';}
+/* ── PRESET BATTERS: each is ONE 9-inch layer ── amounts in base units
+   d = dry (whisked), w = wet, b = bloom in hot liquid, f = folded in last */
+const tsp=n=>n*TSP, tbsp=n=>n*TBSP, cups=n=>n*CUP;
+const list=a=>a.map(([stage,key,amt,note])=>({stage,key,amt,note:note||''}));
+const VANILLA=list([['d','flour',240],['d','sugar',300],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','pud_vanilla',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',120],['w','vanilla',tbsp(1)]]);
+
+const PRESETS={
+'vanilla':{batter:VANILLA,icing:'vanilla buttercream',note:'Your reference formula: rich vanilla crumb from sour cream and pudding.'},
+'chocolate':{icing:'chocolate buttercream',filling:'raspberry',note:'Cocoa replaces a quarter of the flour and is bloomed in hot water for depth.',
+ batter:list([['d','flour',180],['d','sugar',300],['d','bpowder',6],['d','bsoda',6],['d','salt',4],['d','pud_choc',1],
+ ['b','cocoa',60],['b','espresso',2],['b','water',120],['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',120],['w','vanilla',tsp(2)]])},
+'strawberry':{icing:'default',filling:'strawberry cheesecake',note:'Ground freeze-dried berries give real flavor without watering down the batter.',
+ batter:list([['d','flour',240],['d','sugar',280],['d','sdpowder',34],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','pud_straw',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',150],['w','vanilla',tsp(2)],['w','strawext',tsp(1)]])},
+'lemon':{icing:'lemon glaze',filling:'lemon curd',note:'Real zest and juice; milk is reduced to make room for the juice.',zest:true,
+ batter:list([['d','flour',240],['d','sugar',300],['d','zest',tbsp(2)],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','pud_lemon',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',60],['w','lemonjuice',60],['w','vanilla',tsp(1)],['w','lemonext',tsp(1)]])},
+'red velvet':{icing:'cream cheese',filling:'cream cheese',note:'Light cocoa with buttermilk and vinegar for the classic tang.',
+ batter:list([['d','flour',225],['d','sugar',300],['d','cocoa',12],['d','bpowder',6],['d','bsoda',6],['d','salt',3],['d','pud_cheese',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',150],['w','buttermilk',120],['w','vinegar',tsp(1)],['w','vanilla',tbsp(1)],['w','color',tsp(2)]])},
+'funfetti':{icing:'vanilla buttercream',note:'Birthday-style vanilla with a touch of almond.',
+ batter:[...VANILLA,...list([['w','almond',tsp(0.25)],['f','sprinkles',80]])]},
+'carrot':{icing:'cream cheese',filling:'caramel',bake:10,note:'Sour cream is cut and milk nearly removed because carrot and pineapple carry the moisture.',
+ batter:list([['d','flour',240],['d','sugar',150],['d','brown',150],['d','bpowder',8],['d','bsoda',6],['d','salt',4],['d','cinnamon',5],['d','nutmeg',0.6],['d','ginger',1],['d','pud_vanilla',1],
+ ['w','sourcream',170],['w','egg',4],['w','oil',150],['w','milk',30],['w','vanilla',tsp(2)],['f','carrot',165],['f','pineapple',120],['f','pecans',55]])},
+'spice':{icing:'cream cheese',filling:'caramel',note:'Brown sugar and warm spice with butterscotch pudding.',
+ batter:list([['d','flour',240],['d','sugar',150],['d','brown',165],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','cinnamon',5],['d','nutmeg',1.2],['d','ginger',1],['d','cloves',0.5],['d','allspice',0.5],['d','pud_butter',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',120],['w','vanilla',tsp(2)]])},
+'white':{icing:'vanilla buttercream',filling:'raspberry',note:'Egg whites only, with extra milk and leavening, for a pale tender crumb.',
+ batter:list([['d','flour',240],['d','sugar',300],['d','bpowder',12],['d','bsoda',1.5],['d','salt',3],['d','pud_vanilla',1],
+ ['w','sourcream',227],['w','white',6],['w','oil',130],['w','milk',150],['w','vanilla',tsp(2)],['w','almond',tsp(1)]])},
+'milk and cookies':{icing:'default',filling:'milk and cookies',bake:5,note:'Half brown sugar for a cookie-dough backbone, studded with mini chips.',
+ batter:list([['d','flour',240],['d','sugar',150],['d','brown',165],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','pud_vanilla',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',120],['w','vanilla',tbsp(1)],['f','minichips',180]])},
+'reeses':{icing:'peanut butter buttercream',filling:'peanut butter cream',bake:5,note:'Peanut butter brings its own fat, so oil drops and milk rises.',
+ batter:list([['d','flour',180],['d','sugar',150],['d','brown',150],['d','bpowder',6],['d','bsoda',6],['d','salt',3],['d','pud_choc',1],
+ ['b','cocoa',50],['b','water',90],['w','pb',130],['w','oil',80],['w','sourcream',227],['w','egg',4],['w','milk',120],['w','vanilla',tsp(2)],['f','reeses',100]])},
+'cookie butter':{icing:'cookie butter buttercream',filling:'cookie butter cream',note:'Sugar and oil are cut to offset what the cookie butter already carries.',
+ batter:list([['d','flour',230],['d','sugar',130],['d','brown',110],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','cinnamon',2.6],['d','pud_cheese',1],
+ ['w','cookiebutter',135],['w','oil',80],['w','sourcream',227],['w','egg',4],['w','milk',150],['w','vanilla',tsp(2)]])},
+'blueberry lemon':{icing:'default',locked:'blueberry',bake:5,zest:true,note:'Lemon batter with fresh berries; liquid is trimmed for the juice they release.',
+ batter:list([['d','flour',240],['d','sugar',300],['d','zest',tbsp(1)],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','pud_lemon',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',45],['w','lemonjuice',45],['w','vanilla',tsp(2)],['f','blueberries',150]])},
+'oreo':{icing:'default',filling:'cookies and cream',note:'Cookies & cream pudding with crushed Oreos folded through.',
+ batter:list([['d','flour',240],['d','sugar',270],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','pud_cc',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',135],['w','vanilla',tbsp(1)],['f','oreo',13,'coarsely crushed']])},
+'smores':{icing:'chocolate buttercream',filling:'marshmallow cream',bake:5,note:'Graham crumbs replace part of the flour. Marshmallow stays in the filling and topping, where it will not dissolve into gummy holes.',
+ batter:list([['d','flour',180],['d','graham',90],['d','sugar',150],['d','brown',150],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','pud_vanilla',1],
+ ['w','butter',57,'melted and cooled'],['w','oil',80],['w','sourcream',227],['w','egg',4],['w','milk',150],['w','vanilla',tbsp(1)],['f','minichips',60]])},
+'strawberry lemon':{icing:'default',locked:'strawberry',zest:true,note:'Lemon zest and juice against concentrated strawberry.',
+ batter:list([['d','flour',240],['d','sugar',290],['d','zest',tbsp(1)],['d','sdpowder',25],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','pud_straw',1],
+ ['w','sourcream',227],['w','egg',4],['w','oil',120],['w','milk',90],['w','lemonjuice',45],['w','vanilla',tsp(2)]])},
+'banana pudding':{icing:'vanilla buttercream',filling:'banana cream',bake:8,note:'Mashed banana replaces most of the milk and some sour cream.',
+ batter:list([['d','flour',240],['d','sugar',200],['d','brown',55],['d','bpowder',8],['d','bsoda',6],['d','salt',3],['d','pud_banana',1],
+ ['w','banana',2,'mashed, about 1 cup'],['w','sourcream',170],['w','egg',4],['w','oil',120],['w','milk',30],['w','vanilla',tsp(2)],['w','bananaext',tsp(1)],['f','nilla',16,'coarsely crushed']])},
+'peach cobbler':{icing:'cream cheese',locked:'peach',bake:5,note:'Brown sugar, spice and diced peach with a little butter for cobbler flavor.',
+ batter:list([['d','flour',240],['d','sugar',150],['d','brown',150],['d','bpowder',10],['d','bsoda',3],['d','salt',3],['d','cinnamon',4],['d','nutmeg',0.6],['d','pud_cheese',1],
+ ['w','butter',28,'melted and cooled'],['w','oil',90],['w','sourcream',227],['w','egg',4],['w','milk',90],['w','vanilla',tsp(2)],['f','peaches',170]])},
+'german chocolate':{icing:'coconut pecan',filling:'caramel',note:'Melted German sweet chocolate plus cocoa and buttermilk.',
+ batter:list([['d','flour',195],['d','sugar',270],['d','bpowder',6],['d','bsoda',6],['d','salt',3],['d','pud_choc',1],
+ ['b','cocoa',30],['b','germanchoc',113,'chopped'],['b','water',90],['w','sourcream',227],['w','egg',4],['w','oil',90],['w','buttermilk',150],['w','vanilla',tsp(2)]])}
+};
+
+/* ── FILLINGS: one filling layer of a 9-inch cake (two-layer cake) ── */
+const rows=a=>a.map(([key,amt,note])=>({key,amt,note:note||''}));
+function cream(pud,extra,{milk=240,scm=120}={}){return rows([['creamcheese',227],['coolwhip',227],[pud,1],['milk',milk,'cold'],['scm',scm],['vanilla',tsp(2)],...extra]);}
+const creamSteps=fold=>[
+ 'Beat the softened cream cheese until completely smooth, then beat in the condensed milk and vanilla.',
+ 'In a second bowl whisk the pudding mix into the cold milk for 2 minutes and let it stand 3 minutes to thicken.',
+ 'Beat the pudding into the cream cheese mixture until just combined.',
+ 'Fold in the Cool Whip by hand.'+(fold?' '+fold:''),
+ 'Cover and chill at least 1 hour, until it holds a spoon-shaped mound.'];
+const FILLINGS={
+'vanilla cream':{name:'Vanilla Pudding Cream',items:cream('pud_vanilla',[]),steps:creamSteps()},
+'chocolate cream':{name:'Chocolate Pudding Cream',items:cream('pud_choc',[['cocoa',10]]),steps:creamSteps('Sift the cocoa in with the pudding mix.')},
+'cheesecake cream':{name:'Cheesecake Pudding Cream',items:cream('pud_cheese',[['lemonjuice',15]]),steps:creamSteps('Beat the lemon juice in with the condensed milk.')},
+'cookies and cream':{name:'Cookies & Cream Filling',items:cream('pud_cc',[['oreo',12,'coarsely crushed']]),steps:creamSteps('Fold in the crushed Oreos last.')},
+'milk and cookies':{name:'Milk & Cookies Filling',items:cream('pud_vanilla',[['chipsahoy',15,'coarsely crushed'],['minichips',45,'optional']]),steps:creamSteps('Just before assembly, fold in the crushed cookies and the mini chips, if using.')},
+'banana cream':{name:'Banana Pudding Filling',items:cream('pud_banana',[['banana',2,'ripe but firm, sliced'],['nilla',30]]),steps:creamSteps('Keep bananas and wafers separate until assembly: layer cream, wafers, banana slices, then more cream to seal the banana.')},
+'strawberry cheesecake':{name:'Strawberry Cheesecake Filling',items:cream('pud_cheese',[['sdpowder',17],['strawberries',150],['graham',25]],{milk:210}),steps:creamSteps('Whisk the strawberry powder in with the pudding. Fold in very dry diced berries, and sprinkle the graham crumbs over the filling at assembly.')},
+'peanut butter cream':{name:'Peanut Butter Cream',items:cream('pud_vanilla',[['pb',130]]),steps:creamSteps('Beat the peanut butter in with the cream cheese.')},
+'cookie butter cream':{name:'Cookie Butter Cream',items:cream('pud_cheese',[['cookiebutter',135]],{scm:60}),steps:creamSteps('Beat the cookie butter in with the cream cheese. Condensed milk is halved because the spread is already sweet.')},
+'marshmallow cream':{name:'Marshmallow Cream',items:cream('pud_vanilla',[['mcreme',198]],{scm:40}),steps:creamSteps('Fold the marshmallow creme in with the Cool Whip. Condensed milk is reduced because the creme is very sweet.')}
+};
+const spread=(name,key,amt)=>({name,items:rows([[key,amt]]),steps:['Stir until spreadable. If it came from the fridge, let it soften just enough to spread without tearing the cake.','Keep it inside the frosting dam and chill the filled cake before adding more weight.']});
+Object.assign(FILLINGS,{
+'strawberry':spread('Strawberry Pie Filling','pie_straw',595),'blueberry':spread('Blueberry Pie Filling','pie_blue',595),
+'apple':spread('Apple Pie Filling','pie_apple',595),'peach':spread('Peach Pie Filling','pie_peach',595),'cherry':spread('Cherry Pie Filling','pie_cherry',595),
+'lemon curd':spread('Lemon Curd','curd',312),'nutella':spread('Nutella','nutella',296),'caramel':spread('Caramel','caramel',300),
+'raspberry':spread('Raspberry Jam','jam',320),'hot fudge':spread('Hot Fudge','fudge',340),
+'cream cheese':{name:'Cream Cheese Filling',items:rows([['creamcheese',227],['psugar',30],['vanilla',tsp(1)]]),steps:['Beat cream cheese, powdered sugar and vanilla until smooth.','Chill 30 minutes before using.']}
 });
-document.getElementById('api-key').addEventListener('change',()=>{
-  const k=document.getElementById('api-key').value.trim();
-  if(k){localStorage.setItem('key_groq',k);document.getElementById('api-saved').style.display='block';}
-});
-function toggleKey(){const i=document.getElementById('api-key');const b=event.target;if(i.type==='password'){i.type='text';b.textContent='Hide';}else{i.type='password';b.textContent='Show';}}
-const LOCKED_FILLINGS={'blueberry lemon':'1 can blueberry pie filling','strawberry lemon':'1 can strawberry pie filling','peach cobbler':'1 can peach pie filling'};
-const FILLING_OPTION_LABELS={'none':'None','strawberry':'Strawberry Pie Filling','blueberry':'Blueberry Pie Filling','apple':'Apple Pie Filling','peach':'Peach Pie Filling','cherry':'Cherry Pie Filling','lemon curd':'Lemon Curd','cream cheese':'Cream Cheese Filling','nutella':'Nutella','caramel':'Caramel','raspberry':'Raspberry Jam'};
-const ICING_LABELS={'default':"Rich's Better Cream",'cream cheese':'Cream Cheese','coconut pecan':'Coconut Pecan','chocolate buttercream':'Chocolate Buttercream','vanilla buttercream':'Vanilla Buttercream','lemon glaze':'Lemon Glaze','whipped chocolate ganache':'Whipped Chocolate Ganache','peanut butter buttercream':'Peanut Butter Buttercream','cookie butter buttercream':'Cookie Butter Buttercream'};
-document.getElementById('flavor').addEventListener('change',()=>{const flavorKey=document.getElementById('flavor').value;const isCustom=flavorKey==='custom';const isLocked=LOCKED_FILLINGS[flavorKey];const fillingEl=document.getElementById('filling');const lockedNote=document.getElementById('filling-locked');const icingHint=document.getElementById('icing-hint');const fillingHint=document.getElementById('filling-hint');document.getElementById('custom-section').style.display=isCustom?'block':'none';document.getElementById('generate-btn').style.display=isCustom?'none':'block';if(isLocked){fillingEl.disabled=true;fillingEl.value='none';lockedNote.style.display='block';lockedNote.textContent=`🔒 Built-in filling: ${isLocked}`;}else{fillingEl.disabled=false;lockedNote.style.display='none';}const flavorData=FLAVOR_MAP[flavorKey];if(flavorData&&flavorData.suggested_icing){const suggestedKey=flavorData.suggested_icing;document.getElementById('icing').value=suggestedKey;const label=ICING_LABELS[suggestedKey]||suggestedKey;icingHint.textContent=`✦ suggested for this flavor: ${label}`;icingHint.style.display='block';}else{icingHint.style.display='none';}if(!isLocked&&flavorData&&flavorData.suggested_filling){const sf=flavorData.suggested_filling;document.getElementById('filling').value=sf;const label=FILLING_OPTION_LABELS[sf]||sf;fillingHint.textContent=`✦ suggested for this flavor: ${label}`;fillingHint.style.display='block';}else{fillingHint.style.display='none';}});
-function setStatus(msg,isError=false){const el=document.getElementById('status');el.textContent=msg;el.className='status visible'+(isError?' error':' pulsing');}
-function clearStatus(){document.getElementById('status').className='status';}
-function copyText(text,btn){const fallback=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');btn.textContent='✓ Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);}catch(e){btn.textContent='Failed';}document.body.removeChild(ta);};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>{btn.textContent='✓ Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied');},2000);}).catch(fallback);}else{fallback();}}
-const FILLING_LABELS={'none':null,'strawberry':'1 can strawberry pie filling','blueberry':'1 can blueberry pie filling','apple':'1 can apple pie filling','peach':'1 can peach pie filling','cherry':'1 can cherry pie filling','lemon curd':'1 jar lemon curd','cream cheese':'1 block (8 oz) cream cheese, softened + ¼ cup powdered sugar + 1 tsp vanilla — beat until smooth','nutella':'1 cup Nutella','caramel':'1 cup caramel sauce','raspberry':'1 cup raspberry jam'};
-const ICING_COSTS={'default':7.50,'cream cheese':10.00,'coconut pecan':11.00,'chocolate buttercream':8.00,'vanilla buttercream':6.50,'lemon glaze':2.50,'whipped chocolate ganache':10.00,'peanut butter buttercream':9.00,'cookie butter buttercream':11.00,'custom':8.00};
-const FILLING_COSTS={'none':0,'strawberry':4.00,'blueberry':4.00,'apple':3.50,'peach':4.00,'cherry':4.00,'lemon curd':5.00,'cream cheese':5.00,'nutella':5.00,'caramel':3.50,'raspberry':4.50};
-const SLICES_PER_LAYER={6:6,8:10,9:12,10:16,12:20};
-const PAN_SCALE={6:{batter_scale:0.56,time_adjust:-8},8:{batter_scale:0.79,time_adjust:-4},9:{batter_scale:1.00,time_adjust:0},10:{batter_scale:1.23,time_adjust:5},12:{batter_scale:1.78,time_adjust:10}};
-function getScales(){const p=parseInt(document.getElementById('pan').value);const n=parseInt(document.getElementById('layers').value);const pan=PAN_SCALE[p];const scale=(pan.batter_scale*n)/2.0;return{boxes:Math.max(1,Math.round(scale+0.49)),eggs:Math.round(4*scale),oil:Math.round(0.5*scale*100)/100,water:Math.round(0.5*scale*100)/100,sc:Math.round(1.0*scale*100)/100,bc_f:Math.round((1.5*n+2.0)*10)/10,bake:28+pan.time_adjust,panSize:p,numLayers:n};}
-function calcIngredientCost(scales,icingKey,fillingKey,hasExtra){const{boxes,eggs,oil,sc}=scales;let cost=0;cost+=boxes*3.00;cost+=boxes*1.75;cost+=sc*1.00;cost+=eggs*0.45;cost+=oil*0.75;if(hasExtra)cost+=3.50;cost+=(ICING_COSTS[icingKey]||8.00);cost+=(FILLING_COSTS[fillingKey]||0);return Math.round(cost*100)/100;}
-const FLAVOR_MAP={'vanilla':{box_mix:"French Vanilla",pudding:"Vanilla (3.4 oz)",extra:null,filling:null,suggested_icing:"vanilla buttercream",suggested_filling:null},'chocolate':{box_mix:"Devil's Food",pudding:"Chocolate (3.9 oz)",extra:"1 tsp espresso powder",filling:null,suggested_icing:"chocolate buttercream",suggested_filling:"raspberry"},'strawberry':{box_mix:"Strawberry",pudding:"Strawberry (3.4 oz)",extra:"½ cup freeze-dried strawberries, crushed",filling:null,suggested_icing:"default",suggested_filling:"strawberry"},'lemon':{box_mix:"Lemon",pudding:"Lemon (3.4 oz)",extra:"Zest of 1 lemon",filling:null,suggested_icing:"lemon glaze",suggested_filling:"lemon curd"},'red velvet':{box_mix:"Red Velvet",pudding:"Cheesecake (3.4 oz)",extra:null,filling:null,suggested_icing:"cream cheese",suggested_filling:"cream cheese"},'funfetti':{box_mix:"Funfetti",pudding:"Vanilla (3.4 oz)",extra:"2 tbsp extra sprinkles",filling:null,suggested_icing:"vanilla buttercream",suggested_filling:null},'carrot':{box_mix:"Spice Cake",pudding:"Vanilla (3.4 oz)",extra:"1 cup shredded carrot, ½ cup drained crushed pineapple",filling:null,suggested_icing:"cream cheese",suggested_filling:"caramel"},'spice':{box_mix:"Spice Cake",pudding:"Butterscotch (3.4 oz)",extra:"1 tsp cinnamon, ¼ tsp cloves",filling:null,suggested_icing:"cream cheese",suggested_filling:"caramel"},'white':{box_mix:"White",pudding:"Vanilla (3.4 oz)",extra:"1 tsp almond extract",filling:null,suggested_icing:"vanilla buttercream",suggested_filling:"raspberry"},'reeses':{box_mix:"Devil's Food",pudding:"Chocolate (3.9 oz)",extra:"½ cup creamy peanut butter mixed into batter, ½ cup chopped Reese's cups folded in at end",filling:null,suggested_icing:"peanut butter buttercream",suggested_filling:"nutella"},'cookie butter':{box_mix:"Spice Cake",pudding:"Cheesecake (3.4 oz)",extra:"½ cup Biscoff/cookie butter spread mixed into batter, 1 tsp cinnamon",filling:null,suggested_icing:"cookie butter buttercream",suggested_filling:"caramel"},'blueberry lemon':{box_mix:"Lemon",pudding:"Lemon (3.4 oz)",extra:"Zest of 1 lemon",filling:"1 can blueberry pie filling",suggested_icing:"default",suggested_filling:null},'oreo':{box_mix:"White",pudding:"Cookies & Cream (3.4 oz)",extra:"1 cup crushed Oreos folded in at end",filling:null,suggested_icing:"default",suggested_filling:"nutella"},'smores':{box_mix:"Golden Butter",pudding:"Vanilla (3.4 oz)",extra:"1 cup crushed graham crackers folded in at end, 1 cup mini marshmallows folded in at end",filling:"1 jar hot fudge sauce",suggested_icing:"chocolate buttercream",suggested_filling:"nutella"},'strawberry lemon':{box_mix:"Lemon",pudding:"Strawberry (3.4 oz)",extra:"Zest of 1 lemon, ½ cup freeze-dried strawberries crushed",filling:"1 can strawberry pie filling",suggested_icing:"default",suggested_filling:null},'banana pudding':{box_mix:"French Vanilla",pudding:"Banana Cream (3.4 oz)",extra:"1 tsp banana extract, 1 cup crushed Nilla wafers folded in at end",filling:"1 can banana cream pie filling",suggested_icing:"vanilla buttercream",suggested_filling:"caramel"},'peach cobbler':{box_mix:"French Vanilla",pudding:"Cheesecake (3.4 oz)",extra:"1 tsp cinnamon, ¼ tsp nutmeg",filling:"1 can peach pie filling",suggested_icing:"cream cheese",suggested_filling:null},'german chocolate':{box_mix:"Devil's Food",pudding:"Chocolate (3.9 oz)",extra:"1 tsp espresso powder",filling:null,suggested_icing:"coconut pecan",suggested_filling:"caramel"}};
-const ICING_RECIPES={'default':{name:"Rich's Better Cream",ingredients:(f)=>[`${f} cups Rich's Better Cream, whipped to stiff peaks`],instructions:"Whip Rich's Better Cream to stiff peaks. Keep cold until ready to use."},'cream cheese':{name:"Cream Cheese Frosting",ingredients:()=>["2 blocks (16 oz) cream cheese, softened","1 cup (2 sticks) unsalted butter, softened","4 cups powdered sugar, sifted","2 tsp vanilla extract","Pinch of salt"],instructions:"Beat cream cheese and butter until fluffy. Gradually add powdered sugar, then vanilla and salt. Beat until smooth."},'coconut pecan':{name:"Coconut Pecan Frosting",ingredients:()=>["1 cup evaporated milk","1 cup granulated sugar","3 egg yolks","½ cup (1 stick) unsalted butter","1 tsp vanilla extract","1½ cups sweetened shredded coconut","1 cup chopped pecans"],instructions:"Combine milk, sugar, egg yolks, and butter in a saucepan over medium heat. Stir constantly until thickened (~10 min). Remove from heat, stir in vanilla, coconut, and pecans. Cool completely before spreading."},'chocolate buttercream':{name:"Chocolate Buttercream",ingredients:()=>["1 cup (2 sticks) unsalted butter, softened","½ cup unsweetened cocoa powder","3½ cups powdered sugar, sifted","⅓ cup heavy cream","2 tsp vanilla extract","Pinch of salt"],instructions:"Beat butter until fluffy. Add cocoa powder and mix. Gradually add powdered sugar alternating with cream. Add vanilla and salt. Beat until light and fluffy."},'vanilla buttercream':{name:"Vanilla Buttercream",ingredients:()=>["1 cup (2 sticks) unsalted butter, softened","4 cups powdered sugar, sifted","¼ cup heavy cream","2 tsp vanilla extract","Pinch of salt"],instructions:"Beat butter until fluffy. Gradually add powdered sugar alternating with cream. Add vanilla and salt. Beat until light and smooth."},'lemon glaze':{name:"Lemon Glaze",ingredients:()=>["2 cups powdered sugar, sifted","3–4 tbsp fresh lemon juice","1 tsp lemon zest"],instructions:"Whisk powdered sugar with lemon juice until smooth and pourable. Add zest and drizzle over cooled cake."},'whipped chocolate ganache':{name:"Whipped Chocolate Ganache",ingredients:()=>["2 cups heavy cream","16 oz semi-sweet chocolate chips","2 tbsp unsalted butter","1 tsp vanilla extract"],instructions:"Heat cream until steaming. Pour over chocolate and butter, let sit 3 min, then stir until smooth. Add vanilla. Chill 2 hours, then whip to fluffy peaks."},'peanut butter buttercream':{name:"Peanut Butter Buttercream",ingredients:()=>["1 cup (2 sticks) unsalted butter, softened","1 cup creamy peanut butter","3½ cups powdered sugar, sifted","¼ cup heavy cream","1 tsp vanilla extract","Pinch of salt"],instructions:"Beat butter and peanut butter until smooth. Gradually add powdered sugar alternating with cream. Add vanilla and salt. Beat until fluffy."},'cookie butter buttercream':{name:"Cookie Butter Buttercream",ingredients:()=>["1 cup (2 sticks) unsalted butter, softened","¾ cup Biscoff/cookie butter spread","3½ cups powdered sugar, sifted","3 tbsp heavy cream","1 tsp vanilla extract"],instructions:"Beat butter and cookie butter until smooth. Add powdered sugar alternating with cream. Add vanilla. Beat until light and fluffy."}};
-function renderRecipe(flavorName,flavorData,icingData,scales,chosenFilling,flavorNote='',icingKey='default',fillingKey='none'){const{boxes,eggs,oil,water,sc,bc_f,bake,panSize,numLayers}=scales;const activeFilling=flavorData.filling||chosenFilling;const hasFilling=activeFilling&&activeFilling.toLowerCase()!=='none';const hasExtra=flavorData.extra&&flavorData.extra.toLowerCase()!=='none';const fillingInstructions=hasFilling?`  - Pipe a dam of icing around the edge of each layer before adding filling.\n  - Spread filling inside the dam, then stack next layer.`:`  - Spread icing between each layer.`;const ingredientCost=calcIngredientCost(scales,icingKey,fillingKey,hasExtra);const slices=(SLICES_PER_LAYER[panSize]||12)*numLayers;const ingredientsList=[`${boxes} box(es) ${flavorData.box_mix} cake mix`,`${boxes} box(es) instant pudding — ${flavorData.pudding}`,`${sc} cup(s) sour cream`,`${eggs} large eggs`,`${oil} cup(s) vegetable oil`,`${water} cup(s) water`,...(hasExtra?flavorData.extra.split(',').map(s=>s.trim()):[])];const icingIngredients=icingData.ingredients(bc_f);const shoppingList=[`${boxes}x  ${flavorData.box_mix} cake mix`,`${boxes}x  Instant pudding — ${flavorData.pudding}`,`Sour cream  (${sc} cup(s) needed)`,`Eggs  (${eggs} needed)`,`Vegetable oil  (${oil} cup(s) needed)`,...(hasFilling?[activeFilling]:[]),...(hasExtra?flavorData.extra.split(',').map(s=>s.trim()):[]),`— ${icingData.name} —`,...icingIngredients];const fullText=`🎂 ${flavorName} Cake — ${panSize}" Pan — ${numLayers} Layers\n\n`+(flavorNote?`${flavorNote}\n\n`:'')+`BATTER\n${ingredientsList.map(i=>`• ${i}`).join('\n')}\n\nFILLING\n${hasFilling?`• ${activeFilling} (spread between layers)`:'• None — use icing between layers'}\n\nICING — ${icingData.name}\n${icingIngredients.map(i=>`• ${i}`).join('\n')}\n\nBAKE: 325°F | ${bake}–${bake+5} min per layer\n\nINSTRUCTIONS\n\nPREP\n1. Preheat oven to 325°F.\n2. Grease and flour pans, or line with parchment rounds.\n\nBATTER\n3. Whisk together cake mix(es) and pudding mix(es).\n4. Add sour cream, eggs, oil, and water. Beat on medium 2 minutes.\n`+(hasExtra?`5. Fold in: ${flavorData.extra}.\n`:'')+`\nBAKE\n- Divide batter evenly. Tap to release air bubbles.\n- Bake per time above, rotating halfway.\n- Done when toothpick comes out clean.\n\nCOOL\n- Cool in pans 10 min, then turn out.\n- Cool completely before icing.\n\nICING — ${icingData.name}\n- ${icingData.instructions}\n${fillingInstructions}\n- Apply a thin crumb coat, chill 20 min, then final coat.\n\nTIPS\n- Chill finished cake before serving for clean slices.\n- Unfrosted layers freeze great — wrap tightly.`;const shoppingText=`SHOPPING LIST — ${flavorName} Cake\n\n${shoppingList.map(i=>`☐ ${i}`).join('\n')}`;const html=`<div class="recipe-box"><div class="recipe-title">🎂 ${flavorName} Cake</div><div style="font-family:'Inconsolata',monospace;font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:${flavorNote?'10px':'20px'}">${panSize}" PAN · ${numLayers} LAYER${numLayers>1?'S':''}</div>${flavorNote?`<div class="flavor-note">✨ ${flavorNote}</div>`:''}<div class="recipe-section"><div class="recipe-section-title">🛒 Batter Ingredients</div>${ingredientsList.map(i=>`<div class="recipe-item">${i}</div>`).join('')}</div><div class="recipe-section"><div class="recipe-section-title">🫐 Filling</div>${hasFilling?`<div class="recipe-item">${activeFilling} (spread between layers)</div>`:`<div class="recipe-item" style="color:var(--muted)">None — use icing between layers</div>`}</div><div class="recipe-section"><div class="recipe-section-title">🍦 Icing — ${icingData.name}</div>${icingIngredients.map(i=>`<div class="recipe-item">${i}</div>`).join('')}</div><div class="bake-badge">⏱ 325°F · ${bake}–${bake+5} min per layer</div><div class="recipe-section"><div class="recipe-section-title">📋 Instructions</div><div class="instructions-text">PREP\n1. Preheat oven to 325°F.\n2. Grease and flour pans, or line with parchment rounds.\n\nBATTER\n3. Whisk together cake mix(es) and pudding mix(es).\n4. Add sour cream, eggs, oil, and water. Beat on medium 2 min.${hasExtra?`\n5. Fold in: ${flavorData.extra}.`:''}\n\nBAKE\n- Divide batter evenly. Tap to release air bubbles.\n- Bake per time above, rotating halfway through.\n- Done when toothpick comes out clean and edges pull from pan.\n\nCOOL\n- Cool in pans 10 min, then turn out onto a wire rack.\n- Cool completely before icing.\n\nICING — ${icingData.name}\n- ${icingData.instructions}\n${fillingInstructions}\n- Apply a thin crumb coat, chill 20 min, then final coat.</div></div><div class="tips-box"><div class="tips-text">💡 Chill finished cake before serving for clean slices. Unfrosted layers freeze great — wrap tightly.</div></div><div class="shopping-box"><div class="shopping-title">🛒 Shopping List</div>${shoppingList.map(i=>`<div class="recipe-item recipe-check">${i}</div>`).join('')}<button class="copy-btn" id="copy-recipe-btn">Copy Full Recipe</button><button class="copy-btn" id="copy-list-btn" style="margin-left:8px">Copy Shopping List</button></div><div class="pricing-box"><div class="pricing-title">💰 Suggested Price</div><div class="pricing-row"><span class="pricing-row-label">Ingredients</span><span>$${ingredientCost.toFixed(2)}</span></div><div class="pricing-row" style="align-items:flex-start;gap:8px"><span class="pricing-row-label" style="padding-top:6px">Labor</span><div class="pricing-labor-row"><input class="pricing-input" id="price-hours" type="number" value="3" min="0.5" step="0.5"> hrs &nbsp;@&nbsp;$<input class="pricing-input" id="price-rate" type="number" value="25" min="1" step="5">/hr <span style="color:var(--text)">&nbsp;= <span id="labor-cost">$75.00</span></span></div></div><hr class="pricing-divider"><div class="pricing-total-row"><span class="pricing-total-label">Suggested Price</span><span class="pricing-total-value" id="price-total">$${(ingredientCost+75).toFixed(2)}</span></div><div class="pricing-per-slice" id="price-per-slice">${slices} slices · $${((ingredientCost+75)/slices).toFixed(2)} per slice</div></div></div>`;setTimeout(()=>{const recipeBtn=document.getElementById('copy-recipe-btn');const listBtn=document.getElementById('copy-list-btn');if(recipeBtn)recipeBtn.addEventListener('click',function(){copyText(fullText,this);});if(listBtn)listBtn.addEventListener('click',function(){copyText(shoppingText,this);});function updatePricing(){const hours=parseFloat(document.getElementById('price-hours').value)||0;const rate=parseFloat(document.getElementById('price-rate').value)||0;const labor=hours*rate;const total=ingredientCost+labor;document.getElementById('labor-cost').textContent='$'+labor.toFixed(2);document.getElementById('price-total').textContent='$'+total.toFixed(2);document.getElementById('price-per-slice').textContent=slices+' slices · $'+(total/slices).toFixed(2)+' per slice';}const ph=document.getElementById('price-hours');const pr=document.getElementById('price-rate');if(ph)ph.addEventListener('input',updatePricing);if(pr)pr.addEventListener('input',updatePricing);},0);return html;}
-function generate(){const flavorKey=document.getElementById('flavor').value;if(flavorKey==='custom')return;const flavorData=FLAVOR_MAP[flavorKey];if(!flavorData)return;const icingKey=document.getElementById('icing').value;const icingData=ICING_RECIPES[icingKey]||ICING_RECIPES['default'];const scales=getScales();const flavorName=flavorKey.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');const fillingKey=document.getElementById('filling').value;const chosenFilling=FILLING_LABELS[fillingKey]||null;clearStatus();document.getElementById('output').innerHTML=renderRecipe(flavorName,flavorData,icingData,scales,chosenFilling,'',icingKey,fillingKey);}
-async function generateCustom(){const flavorName=document.getElementById('custom-flavor').value.trim();const customIcing=document.getElementById('custom-icing').value.trim();const apiKey=document.getElementById('api-key').value.trim();if(!apiKey){setStatus('⚠ Paste your Groq API key first',true);return;}if(!flavorName){setStatus('⚠ Enter a flavor name first',true);return;}if(FLAVOR_MAP[flavorName.toLowerCase()]){setStatus(`⚠ "${flavorName}" is already in the preset list — select it from the dropdown`,true);return;}document.getElementById('custom-btn').disabled=true;document.getElementById('output').innerHTML='';setStatus(`✨ Generating ${flavorName} recipe with Groq...`);const scales=getScales();const fillingKey=document.getElementById('filling').value;const chosenFilling=FILLING_LABELS[fillingKey]||null;const icingInstruction=customIcing?`The baker wants this specific icing: ${customIcing}. Provide a full ingredient list and instructions.`:"Suggest the best traditional or complementary icing for this cake. Provide a full ingredient list and instructions.";const prompt=`You are a cake recipe assistant. A baker uses this specific method for ALL cakes:\n- Box cake mix (pick the best flavor base)\n- Instant pudding mix (pick the best match)\n- Sour cream, eggs, oil, water (standard amounts, already calculated)\n- Icing is made separately and applied after baking — NOT added to the batter\n- Pie filling is sometimes spread between layers (suggest if it fits the flavor)\n\nThe cake they want is: ${flavorName}\nIcing request: ${icingInstruction}\n${chosenFilling?`The baker has selected this filling: ${chosenFilling}. Include it in the recipe.`:''}\n\nRespond in this exact format and nothing else:\n\nBOX MIX: [best box mix flavor]\nPUDDING: [best instant pudding flavor + oz size]\nEXTRA INGREDIENTS: [comma separated batter add-ins with amounts, or None]\nPIE FILLING: [specific pie filling with quantity, or None]\nICING NAME: [name of the icing]\nICING INGREDIENTS: [pipe-separated list of ingredients with amounts]\nICING INSTRUCTIONS: [one to two sentences on how to make the icing]\nFLAVOR NOTE: [one sentence on why this combination works]`;try{const res=await fetch(GROQ_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},body:JSON.stringify({model:GROQ_MODEL,messages:[{role:'user',content:prompt}],max_tokens:600,temperature:0.7})});if(!res.ok){const err=await res.json();throw new Error(err?.error?.message||`API error ${res.status}`);}const data=await res.json();const raw=data.choices[0].message.content.trim();const lines={};raw.split('\n').forEach(line=>{if(line.includes(':')){const idx=line.indexOf(':');lines[line.slice(0,idx).trim()]=line.slice(idx+1).trim();}});const extra=lines['EXTRA INGREDIENTS']||'None';const filling=chosenFilling||(lines['PIE FILLING']||'None');const icingName=lines['ICING NAME']||'Custom Icing';const icingIngredsRaw=lines['ICING INGREDIENTS']||'';const icingInstructions=lines['ICING INSTRUCTIONS']||'';const flavorNote=lines['FLAVOR NOTE']||'';const flavorData={box_mix:lines['BOX MIX']||'?',pudding:lines['PUDDING']||'?',extra:extra.toLowerCase()==='none'?null:extra,filling:filling.toLowerCase()==='none'?null:filling,suggested_icing:'custom'};const icingData={name:icingName,ingredients:()=>icingIngredsRaw.split('|').map(s=>s.trim()).filter(Boolean),instructions:icingInstructions};clearStatus();document.getElementById('output').innerHTML=renderRecipe(flavorName.charAt(0).toUpperCase()+flavorName.slice(1),flavorData,icingData,scales,chosenFilling,flavorNote,'custom',fillingKey);}catch(e){setStatus('⚠ '+e.message,true);}document.getElementById('custom-btn').disabled=false;}
+
+/* ── FROSTINGS ── yieldCups = finished volume of one reference batch */
+const FROSTINGS={
+'default':{name:"Vanilla Rich's Bettercreme",items:[],steps:['Thaw the liquid Bettercreme in the refrigerator. Shake the carton.','Whip cold (about 40–45°F) on medium until medium-stiff peaks. Do not overwhip; if it turns grainy, add a splash of liquid and whip briefly.','Keep cold until you use it.']},
+'cream cheese':{name:'Cream Cheese Frosting',yieldCups:5,items:rows([['creamcheese',454],['butter',227],['psugar',480],['vanilla',tsp(2)],['salt',1]]),steps:['Beat butter until fluffy, then beat in cream cheese just until smooth.','Add powdered sugar gradually, then vanilla and salt.','Chill 20–30 minutes if soft.']},
+'coconut pecan':{name:'Coconut Pecan Frosting',yieldCups:3.75,items:rows([['evap',240],['sugar',200],['yolk',3],['butter',113],['vanilla',tsp(1)],['coconut',128],['pecans',110]]),steps:['Cook evaporated milk, sugar, yolks and butter over medium heat, stirring constantly, until thickened and 165–170°F (about 10–12 minutes).','Off heat, stir in vanilla, coconut and pecans.','Cool completely before spreading. It is best on top and between layers; pipe a buttercream dam if the sides stay bare.']},
+'chocolate buttercream':{name:'Chocolate Buttercream',yieldCups:4.5,items:rows([['butter',227],['cocoa',43],['psugar',420],['cream',80],['vanilla',tsp(2)],['salt',1]]),steps:['Beat butter until pale and fluffy.','Mix in cocoa, then alternate powdered sugar and cream.','Add vanilla and salt and beat 3 minutes.']},
+'vanilla buttercream':{name:'Vanilla Buttercream',yieldCups:4.5,items:rows([['butter',227],['psugar',480],['cream',60],['vanilla',tsp(2)],['salt',1]]),steps:['Beat butter until pale and fluffy.','Alternate powdered sugar and cream.','Add vanilla and salt and beat until smooth.']},
+'lemon glaze':{name:'Lemon Glaze',yieldCups:1,glaze:true,items:rows([['psugar',240],['lemonjuice',52],['zest',tsp(1)]]),steps:['Whisk powdered sugar with lemon juice until thick but pourable.','Add zest and pour over the fully chilled cake.']},
+'whipped chocolate ganache':{name:'Whipped Chocolate Ganache',yieldCups:6,items:rows([['cream',480],['chips',454],['butter',28],['vanilla',tsp(1)]]),steps:['Heat cream until steaming and pour over chocolate and butter. Wait 3 minutes and stir smooth.','Add vanilla and chill about 2 hours, stirring now and then.','Whip just until fluffy; it stiffens quickly.']},
+'peanut butter buttercream':{name:'Peanut Butter Buttercream',yieldCups:5,items:rows([['butter',227],['pb',258],['psugar',420],['cream',60],['vanilla',tsp(1)],['salt',1]]),steps:['Beat butter and peanut butter until smooth.','Alternate powdered sugar and cream.','Add vanilla and salt and beat until fluffy.']},
+'cookie butter buttercream':{name:'Cookie Butter Buttercream',yieldCups:4.75,items:rows([['butter',227],['cookiebutter',200],['psugar',420],['cream',45],['vanilla',tsp(1)]]),steps:['Beat butter and cookie butter until smooth.','Alternate powdered sugar and cream.','Add vanilla and beat until light.']}
+};
+
+/* ── DECORATION: scaled to a 9-inch top ── */
+const drip=[['chips',85],['cream',80]];
+const DECOR={
+'vanilla':['Vanilla bean-style swirls and a ring of sprinkles.',[['sprinkles',20]]],
+'chocolate':['Chocolate drip and mini chips.',[...drip,['minichips',30]]],
+'strawberry':['Fresh strawberries around the top edge (add the day of serving).',[['strawberries',225]]],
+'lemon':['Extra lemon zest over the top.',[['zest',tbsp(1)]]],
+'red velvet':['Press red velvet trim crumbs around the base. No extra ingredients needed.',[]],
+'funfetti':['Sprinkle border around the base and top.',[['sprinkles',60]]],
+'carrot':['Ring of chopped pecans.',[['pecans',40]]],
+'spice':['Light cinnamon dusting and pecans.',[['cinnamon',1],['pecans',30]]],
+'white':['Fresh strawberries on top.',[['strawberries',150]]],
+'milk and cookies':['Chocolate ganache drip, chocolate chip cookies and mini chocolate chips.',[...drip,['chipsahoy',8],['minichips',30]]],
+'reeses':["Chocolate drip and chopped Reese's cups.",[...drip,['reeses',90]]],
+'cookie butter':['Warmed cookie butter drip.',[['cookiebutter',60]]],
+'blueberry lemon':['Fresh blueberries and lemon zest.',[['blueberries',85],['zest',tsp(1)]]],
+'oreo':['Chocolate drip and whole Oreos.',[...drip,['oreo',8]]],
+'smores':['Toasted mini marshmallows, chocolate drip and graham crumbs.',[...drip,['mallows',40],['graham',15]]],
+'strawberry lemon':['Fresh strawberries and lemon zest.',[['strawberries',225],['zest',tsp(1)]]],
+'banana pudding':['Whole and crushed Nilla wafers. Add fresh banana only at serving.',[['nilla',20]]],
+'peach cobbler':['Cinnamon-sugar dusting.',[['cinnamon',1.3],['sugar',12]]],
+'german chocolate':['Chopped pecans and a chocolate drip.',[['pecans',30],...drip]]
+};
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+function loadJSON(k){try{const v=JSON.parse(store.get(k));return v&&typeof v==='object'?v:{};}catch(e){return {};}}
+const savedPrices=loadJSON('cakeco_prices');
+let current=null; // {type:'preset',key} or {type:'custom',recipe}
+let view=null;    // last computed model, used by pricing and copy
+
+/* element builder: all text goes through textContent, never innerHTML */
+function el(tag,attrs,...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')n.className=v;else if(k==='style')n.style.cssText=v;else n.setAttribute(k,v);}for(const c of kids.flat(Infinity)){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)));}return n;}
+
+/* ── number formatting ── */
+const FR=[[0,''],[1/8,'⅛'],[1/4,'¼'],[1/3,'⅓'],[3/8,'⅜'],[1/2,'½'],[5/8,'⅝'],[2/3,'⅔'],[3/4,'¾'],[7/8,'⅞'],[1,'']];
+function frac(x,step){const set=step==='cup'?FR.filter(f=>[0,1/4,1/3,1/2,2/3,3/4,1].includes(f[0])):FR.filter(f=>![1/3,2/3].includes(f[0]));let w=Math.floor(x),r=x-w,best=set[0];for(const f of set)if(Math.abs(f[0]-r)<Math.abs(best[0]-r))best=f;if(best[0]===1){w++;best=set[0];}return (w?w:'')+best[1]||'0';}
+const num=(x,d=2)=>String(Math.round(x*10**d)/10**d);
+const grams=g=>g<10?num(g,1):String(Math.round(g));
+function volume(ml){ // kitchen measure for a ml amount
+  if(ml<0.45)return 'pinch';
+  if(ml<TBSP-0.3)return frac(ml/TSP)+' tsp';
+  if(ml<CUP/4-1){const t=Math.floor(ml/TBSP+0.02),r=(ml-t*TBSP)/TSP;return t+' tbsp'+(r>0.2?' + '+frac(r)+' tsp':'');}
+  const T=Math.round(ml/TBSP);let w=Math.floor(T/16),r=T-w*16,best=0;
+  for(const v of [0,4,5,8,11,12,16])if(Math.abs(v-r)<=1&&(best===0||Math.abs(v-r)<Math.abs(best-r)))best=v;
+  if(Math.abs(best-r)<=1&&(best||r<=1))r=0;else{best=0;for(const v of [4,5,8,11,12])if(v<=r)best=v;r-=best;}
+  if(best===16){w++;best=0;}
+  const f={0:'',4:'¼',5:'⅓',8:'½',11:'⅔',12:'¾'}[best];
+  return ((w||'')+f||'0')+(w+best/16>1?' cups':' cup')+(r?' + '+r+' tbsp':'');
+}
+function qty(key,amt,info){
+  const d=info||ING[key];
+  switch(d.style){
+    case 'wt':return grams(amt)+' g'+(d.cup?' (≈ '+volume(amt/d.cup*CUP)+')':'');
+    case 'liq':return Math.round(amt)+' ml ('+volume(amt)+')';
+    case 'tsp':return d.unit==='ml'?volume(amt)+' ('+grams(amt)+' ml)':volume(amt/(d.cup||192)*CUP)+' ('+grams(amt)+' g)';
+    case 'pkt':return num(amt)+(amt>1?' packets':' packet')+' ('+grams(amt*(key==='pud_choc'?110:96))+' g)';
+    case 'egg':return grams(amt*50)+' g beaten egg (≈ '+num(amt)+' large)';
+    case 'white':return grams(amt*33)+' g egg whites (≈ '+num(amt)+' whites)';
+    case 'yolk':return grams(amt*18)+' g egg yolks (≈ '+num(amt)+' yolks)';
+    case 'cnt':return num(amt,1)+(key==='banana'?'':key==='nilla'?' wafers':' cookies');
+    default:return grams(amt)+' '+(d.unit==='count'?'×':d.unit);
+  }
+}
+const info=it=>it.info||ING[it.key];
+const line=it=>qty(it.key,it.amt,info(it))+' '+info(it).name+(it.note?', '+it.note:'');
+const scaled=(items,f)=>items.map(i=>({...i,amt:i.amt*f}));
+
+/* ── geometry ── */
+function settings(){return{d:+$('pan').value,n:+$('layers').value,fillAmt:+$('fill-amt').value,slice:+$('slice').value,decor:$('decor').checked,topping:$('topping').checked};}
+const panFactor=d=>(d/9)**2;
+const BAKE_ADJ={6:[-15,-20],8:[-5,-8],9:[0,0],10:[5,10],12:[15,20]};
+const BATTER_G={egg:50,white:33,yolk:18,banana:118,oreo:11.3,nilla:3.7,chipsahoy:11};
+function batterGrams(items){return items.reduce((s,i)=>{const d=info(i);if(i.key.startsWith('pud_'))return s+i.amt*(i.key==='pud_choc'?110:96);if(d.unit==='count')return s+i.amt*(BATTER_G[i.key]||50);if(i.key==='oil')return s+i.amt*0.92;return s+i.amt;},0);}
+
+function frostingCups(s,hasFilling){
+  const H=s.n*2+(s.n-1)*0.25+0.25, r=s.d/2, top=Math.PI*r*r, coat=top+Math.PI*s.d*H, gaps=s.n-1;
+  const between=hasFilling?Math.PI*s.d*0.19*gaps:top*0.25*gaps; // dam ring, or a full layer of frosting
+  const crumb=coat*0.0625, final=coat*0.25, waste=1.15, cup=14.44;
+  return{H,between:between*waste/cup,crumb:crumb*waste/cup,final:final*waste/cup,total:(between+crumb+final)*waste/cup};
+}
+
+/* ── assemble the full model for the current selections ── */
+function buildModel(){
+  if(!current)return null;
+  const s=settings(), pf=panFactor(s.d);
+  const custom=current.type==='custom'?current.recipe:null;
+  const P=custom?null:PRESETS[current.key];
+  const name=custom?custom.name:flavorTitle(current.key);
+  const base=custom?custom.batter:P.batter;
+  const perPan=scaled(base,pf), total=scaled(base,pf*s.n);
+  const warnings=[];
+
+  // filling
+  let fillDef=null, fillKey=P&&P.locked?P.locked:$('filling').value;
+  if(custom){fillDef=fillKey==='auto'?custom.filling:FILLINGS[fillKey]||null;}
+  else fillDef=FILLINGS[fillKey]||null;
+  const toppingOnly=s.n===1&&s.topping&&fillDef;
+  const fillLayers=s.n>1?s.n-1:(toppingOnly?1:0);
+  const filling=fillDef&&fillLayers?{name:fillDef.name,steps:fillDef.steps,items:scaled(fillDef.items,pf*fillLayers*s.fillAmt),layers:fillLayers,topping:toppingOnly}:null;
+
+  // frosting
+  let frost;
+  const useAI=custom&&custom.useIcing;
+  const fdef=useAI?custom.icing:FROSTINGS[$('icing').value]||FROSTINGS.default;
+  const need=frostingCups(s,!!filling&&!toppingOnly);
+  if(fdef===FROSTINGS.default){
+    const liquid=need.total*CUP/3;
+    frost={name:fdef.name,steps:fdef.steps,items:[{key:'bettercreme',amt:liquid,note:''}],
+      yieldNote:`Needs about ${frac(need.total,'cup')} cups WHIPPED (finished). Measure out ${volume(liquid)} LIQUID; assumes it roughly triples.`};
+  }else if(fdef.glaze){
+    frost={name:fdef.name,steps:fdef.steps,items:scaled(fdef.items,pf),yieldNote:'Glaze is sized for the top and drips only.'};
+    if(s.n>1&&!filling)warnings.push('Lemon glaze cannot fill or hold layers. Pick a filling, or use a buttercream or Bettercreme.');
+  }else{
+    const f=need.total/fdef.yieldCups;
+    frost={name:fdef.name,steps:fdef.steps,items:scaled(fdef.items,f),yieldNote:`Makes about ${num(need.total,1)} cups finished frosting (${num(f)}× the base batch).`};
+  }
+  frost.need=need; frost.glaze=!!fdef.glaze;
+
+  // decoration
+  let decorText,decorItems;
+  if(custom){decorText=custom.decorText;decorItems=custom.decorItems;}
+  else{const[t,a]=DECOR[current.key];decorText=t;decorItems=rows(a);}
+  const decor=s.decor?{text:decorText,items:scaled(decorItems,pf)}:null;
+
+  // bake estimate
+  const adj=BAKE_ADJ[s.d];
+  const [bmin,bmax]=custom?custom.bake:[55+(P.bake||0),80+(P.bake||0)];
+  const lo=bmin+adj[0], hi=bmax+adj[1], temp=custom?custom.temp:325;
+  const panMl=Math.PI*(s.d*2.54/2)**2*7.62;
+  const perPanG=batterGrams(perPan), fill=perPanG/1.1/panMl;
+  if(fill>0.667)warnings.push('This batter is more than two-thirds of the pan. Stop at two-thirds and bake the excess separately.');
+
+  const H=need.H, servings=Math.max(1,Math.floor(Math.PI*(s.d/2)**2*H/s.slice));
+  return{s,name,custom,P,note:custom?custom.description:P.note,perPan,total,filling,fillDef,frost,decor,lo,hi,check:lo-5,temp,perPanG,fill,H,servings,warnings};
+}
+function flavorTitle(k){const o=[...$('flavor').options].find(o=>o.value===k);return o?o.textContent:k;}
+
+/* ── instructions ── */
+const names=(items,stage)=>items.filter(i=>i.stage===stage).map(i=>info(i).name.toLowerCase().replace(' (packed)','')+(i.note?' ('+i.note+')':''));
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function prepSteps(m){
+  const s=m.s, out=[`Heat the oven to ${m.temp}°F with a rack in the middle. Grease ${s.n>1?'all '+s.n+' pans':'the pan'} (${s.d}″ round, 3″ deep), line the bottom with a parchment round, and grease the parchment.`,
+  'Bring eggs, sour cream and milk to cool room temperature.'];
+  out.push('Wrap each pan in a damp baking strip for flat, even layers.'+(s.d>=10?' Set a greased heating core (or flower nail) in the center of each pan.':s.d===9?' If your centers usually lag, add a heating nail.':''));
+  return out;
+}
+function mixSteps(m){
+  const it=m.total;
+  if(m.custom)return m.custom.steps;
+  const out=[];
+  const bloom=names(it,'b');
+  if(bloom.length)out.push(`Bloom: pour the hot water over the ${join(bloom.filter(x=>x!=='hot water'))}. Whisk smooth and cool until barely warm.`);
+  if(m.P.zest)out.push('Rub the lemon zest into the granulated sugar with your fingertips until fragrant.');
+  out.push(`Whisk the dry ingredients for a full minute: ${join(names(it,'d').filter(x=>!x.includes('zest')))}.`);
+  if(current.key==='milk and cookies')out.push('Make sure the brown sugar is free of lumps.');
+  out.push(`In a second bowl whisk until smooth: ${join(names(it,'w'))}.${bloom.length?' Whisk in the cooled bloom mixture.':''}`);
+  out.push('Add wet to dry. Mix on low, scraping the bowl, until no dry streaks remain, 45–60 seconds in all. The batter will be thick. Do not keep beating it.');
+  const fold=names(it,'f');
+  if(fold.length){
+    const extra=current.key==='blueberry lemon'?' Toss the berries in 1 spoonful of the measured flour before whisking the rest, so they do not sink.':
+      current.key==='peach cobbler'?' Blot the peaches very dry and toss with 1 spoonful of the measured flour.':
+      current.key==='carrot'?' Press the pineapple dry first.':
+      /minichips|reeses/.test(it.filter(i=>i.stage==='f').map(i=>i.key).join())?' Toss them in 1 spoonful of the measured flour first.':'';
+    out.push(`Fold in by hand with no more than 12–15 strokes: ${join(fold)}.${extra}`);
+  }
+  return out;
+}
+function bakeSteps(m){
+  return[`Weigh about ${Math.round(m.perPanG)} g of batter into each pan (about ${Math.round(m.fill*100)}% full). Never fill past two-thirds; bake any excess separately as cupcakes.`,
+  'Smooth the top and tap the pan twice on the counter.',
+  `Bake at ${m.temp}°F. Estimated ${m.lo}–${m.hi} minutes; start checking at ${m.check}. Times are estimates, not guarantees.`,
+  'Done when a skewer in the exact center shows a few moist crumbs, the top springs back, and the center reads about 205–210°F. Tent loosely with foil if the top browns early.',
+  'Cool in the pan 20 minutes, turn out, peel the parchment and cool completely on a rack (at least 2 hours). Wrap and chill 1 hour, or overnight, before leveling and stacking.'];
+}
+function assemblySteps(m){
+  const s=m.s, f=m.frost, out=['Level the chilled layers and put a little frosting on the board to anchor the first one.'];
+  if(s.n>1){
+    if(m.filling)out.push(f.glaze?'Spread the filling to within ½″ of the edge of each lower layer and stack gently.':`Pipe a ½″ dam of ${f.name} around each lower layer, spread the filling inside it, and stack the next layer.`);
+    else out.push(`Spread ${f.name} between the layers.`);
+    out.push('Chill 30–45 minutes so the stack sets before frosting.');
+    if(s.n>=4)out.push('For this height, run a center dowel through the chilled cake and put a board under each two or three layers.');
+  }
+  if(f.glaze)out.push('Chill the stack, then pour the glaze over the top and ease it over the edge.');
+  else out.push(`Crumb coat with about ${num(f.need.crumb,1)} cups and chill 20–30 minutes.`,`Apply the final coat with about ${num(f.need.final,1)} cups.`);
+  if(m.filling&&m.filling.topping)out.push('Spread the filling on top as a topping, inside a piped border.');
+  if(m.custom)out.push(...m.custom.assembly);
+  if(m.decor&&!m.custom&&m.decor.items.some(i=>i.key==='cream')&&m.decor.items.some(i=>i.key==='chips'))out.push('For the drip: heat the decoration cream until steaming, pour over the chocolate chips, wait 3 minutes and stir smooth. Cool to about 90°F, then drip down the edge of the cold cake.');
+  if(m.decor)out.push('Decorate: '+m.decor.text);
+  out.push('Chill at least 2 hours before slicing or transporting. Carry it level, in a box, in a cold car (not on a seat or lap).');
+  return out;
+}
+const STORAGE=['Refrigerate the filled and frosted cake at or below 40°F.','Eat within 3–4 days. Do not leave it out more than 2 hours (1 hour above 90°F).','Unfilled, unfrosted layers can be wrapped tightly and frozen for up to 2 months.'];
+function tips(m){return m.custom?[...m.custom.tips,...m.custom.storage.map(x=>'Storage: '+x)]:['Weigh ingredients for consistent layers.','Log your actual bake time for each pan size; your oven is the authority.','For neat slices, use a hot, dry knife on a cold cake.'];}
+
+/* ── shopping & pricing ── */
+function consolidate(m){
+  const map=new Map();
+  const groups=[['Batter',m.total],['Filling',m.filling?m.filling.items:[]],['Frosting',m.frost.items],['Decoration',m.decor?m.decor.items:[]]];
+  for(const[g,items]of groups)for(const i of items){
+    if(i.key==='water')continue;
+    const e=map.get(i.key)||{key:i.key,info:info(i),amt:0,by:{}};
+    e.amt+=i.amt;e.by[g]=(e.by[g]||0)+i.amt;map.set(i.key,e);
+  }
+  return[...map.values()].sort((a,b)=>a.info.name.localeCompare(b.info.name));
+}
+function buyNote(e){
+  const d=e.info; if(!d.pkg||!d.pkgName)return '';
+  if(e.key==='egg'||e.key==='white'||e.key==='yolk')return `use ${Math.ceil(e.amt-0.01)} egg${Math.ceil(e.amt-0.01)>1?'s':''}`;
+  const n=Math.ceil(e.amt/d.pkg-0.001); return `buy ${n} × ${d.pkgName}`;
+}
+const shopLine=e=>`${e.info.name}: ${qty(e.key,e.amt,e.info)}${buyNote(e)?' · '+buyNote(e):''}`;
+function priceOf(e){const p=savedPrices[e.key];return Number.isFinite(p)&&p>=0?p:(e.info.price||0);}
+const cost=(e,amt)=>amt/(e.info.pkg||1)*priceOf(e);
+function costs(shop){
+  const g={Batter:0,Filling:0,Frosting:0,Decoration:0};
+  for(const e of shop)for(const k in e.by)g[k]+=cost(e,e.by[k]);
+  return{groups:g,total:Object.values(g).reduce((a,b)=>a+b,0),missing:shop.filter(e=>!priceOf(e)).map(e=>e.info.name)};
+}
+const money=x=>'$'+x.toFixed(2);
+function updatePricing(){
+  if(!view)return;
+  const c=costs(view.shop);
+  const hours=Math.max(0,parseFloat($('price-hours').value)||0), rate=Math.max(0,parseFloat($('price-rate').value)||0), labor=hours*rate, total=c.total+labor;
+  for(const k in c.groups){const n=$('cost-'+k);if(n)n.textContent=money(c.groups[k]);}
+  $('cost-total').textContent=money(c.total);$('labor-cost').textContent=money(labor);$('price-total').textContent=money(total);
+  $('price-per-slice').textContent=`≈ ${view.m.servings} servings · ${money(total/view.m.servings)} per serving`;
+  $('price-missing').textContent=c.missing.length?`⚠ Not priced yet (counted as $0): ${c.missing.join(', ')}. Enter prices below.`:'';
+  view.priceText=`ESTIMATED PRICING\nIngredients used: ${money(c.total)}\nLabor: ${hours} hr × ${money(rate)} = ${money(labor)}\nSuggested price (estimate): ${money(total)}\n≈ ${view.m.servings} servings · ${money(total/view.m.servings)} each`+(c.missing.length?`\nNot priced: ${c.missing.join(', ')}`:'');
+}
+
+/* ── text export ── */
+const bullets=a=>a.map(x=>'• '+x).join('\n');
+const numbered=a=>a.map((x,i)=>`${i+1}. ${x}`).join('\n');
+function recipeText(v){
+  const m=v.m,s=m.s;
+  const parts=[`🎂 ${m.name} Cake — ${s.d}" pan(s), 3" deep — ${s.n} layer(s)`,m.note,
+    m.custom?'UNTESTED AI-GENERATED FORMULA: test bake before selling.':'',...m.warnings.map(w=>'WARNING: '+w),
+    `BATTER — TOTAL (${num(panFactor(s.d)*s.n)} batches)\n`+bullets(m.total.map(line)),
+    `BATTER — PER PAN\n`+bullets(m.perPan.map(line)),
+    `PREP\n`+numbered(prepSteps(m)),`MIXING\n`+numbered(mixSteps(m)),`BAKING\n`+numbered(bakeSteps(m)),
+    m.filling?`FILLING — ${m.filling.name}\n`+bullets(m.filling.items.map(line))+'\n'+numbered(m.filling.steps):'FILLING\n• None',
+    `ICING — ${m.frost.name}\n${m.frost.yieldNote}\n`+bullets(m.frost.items.map(line))+'\n'+numbered(m.frost.steps),
+    m.decor?`DECORATION\n${m.decor.text}\n`+bullets(m.decor.items.map(line)):'',
+    `ASSEMBLY\n`+numbered(assemblySteps(m)),`STORAGE & FOOD SAFETY\n`+bullets(STORAGE),`BAKING TIPS\n`+bullets(tips(m)),v.priceText];
+  return parts.filter(Boolean).join('\n\n');
+}
+const shoppingText=v=>`SHOPPING LIST — ${v.m.name} Cake (${v.m.s.d}", ${v.m.s.n} layers)\n\n`+v.shop.map(e=>'☐ '+shopLine(e)).join('\n');
+
+function copyText(text,btn,label){
+  const done=ok=>{btn.textContent=ok?'✓ Copied!':'Copy failed';btn.classList.toggle('copied',ok);setTimeout(()=>{btn.textContent=label;btn.classList.remove('copied');},2000);};
+  const fallback=()=>{const ta=el('textarea',{style:'position:fixed;opacity:0;top:0;left:0',readonly:''});ta.value=text;document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,text.length);let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();done(ok);};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(()=>done(true),fallback);else fallback();
+}
+
+/* ── rendering ── */
+const section=(title,...kids)=>el('div',{class:'recipe-section'},el('div',{class:'recipe-section-title'},title),...kids);
+const items=a=>a.map(x=>el('div',{class:'recipe-item'},x));
+const steps=a=>a.map((x,i)=>el('div',{class:'step'},el('b',{},i+1+'.'),x));
+function render(){
+  const out=$('output'); out.textContent=''; view=null;
+  const m=buildModel(); if(!m)return;
+  const s=m.s, shop=consolidate(m); view={m,shop,priceText:''};
+  const batches=num(panFactor(s.d)*s.n);
+  const box=el('div',{class:'recipe-box'},
+    el('div',{class:'recipe-title'},`🎂 ${m.name} Cake`),
+    el('div',{class:'recipe-meta'},`${s.d}″ × 3″ PAN · ${s.n} LAYER${s.n>1?'S':''} · ${batches} BATCH${batches==='1'?'':'ES'} · ≈${num(m.H,1)}″ TALL`),
+    el('div',{class:'flavor-note'},'✨ '+m.note),
+    m.custom?el('div',{class:'warn-box'},'Untested AI-generated formula. Test bake before you sell it.'):null,
+    m.warnings.map(w=>el('div',{class:'warn-box'},'⚠ '+w)),
+    section('🛒 Batter — Total (per pan below each)',m.total.map((it,i)=>el('div',{class:'recipe-item'},line(it),s.n>1?el('span',{class:'per-pan'},'per pan: '+qty(it.key,m.perPan[i].amt,info(it))):null))),
+    el('div',{class:'bake-badge'},`⏱ ${m.temp}°F · est. ${m.lo}–${m.hi} min · check at ${m.check}`),
+    section('🥣 Prep',steps(prepSteps(m))),
+    section('📋 Mixing',steps(mixSteps(m))),
+    section('🔥 Baking & Cooling',steps(bakeSteps(m))),
+    section(m.filling?`🫐 Filling — ${m.filling.name}`:'🫐 Filling',
+      m.filling?[el('div',{class:'recipe-meta'},m.filling.topping?'TOPPING AMOUNT':`${m.filling.layers} FILLING LAYER${m.filling.layers>1?'S':''}`),items(m.filling.items.map(line)),steps(m.filling.steps)]
+      :el('div',{class:'recipe-item',style:'color:var(--muted)'},s.n===1&&m.fillDef?'Single layer: no filling quantities. Tick the topping box above to add it on top.':'None — frosting goes between layers')),
+    section(`🍦 Icing — ${m.frost.name}`,el('div',{class:'flavor-note'},m.frost.yieldNote),items(m.frost.items.map(line)),steps(m.frost.steps)),
+    m.decor?section('✨ Decoration',el('div',{class:'flavor-note'},m.decor.text),items(m.decor.items.map(line))):null,
+    section('🎂 Assembly',steps(assemblySteps(m))),
+    section('❄️ Storage & Food Safety',items(STORAGE)),
+    el('div',{class:'tips-box'},tips(m).map(t=>el('div',{class:'tips-text'},'💡 '+t)))
+  );
+  const copyR=el('button',{class:'copy-btn',id:'copy-recipe-btn',type:'button'},'Copy Full Recipe');
+  const copyL=el('button',{class:'copy-btn',id:'copy-list-btn',type:'button'},'Copy Shopping List');
+  copyR.addEventListener('click',()=>copyText(recipeText(view),copyR,'Copy Full Recipe'));
+  copyL.addEventListener('click',()=>copyText(shoppingText(view),copyL,'Copy Shopping List'));
+  box.append(el('div',{class:'shopping-box'},el('div',{class:'shopping-title'},'🛒 Shopping List — Whole Cake'),shop.map(e=>el('div',{class:'recipe-item recipe-check'},shopLine(e))),copyR,copyL));
+
+  const row=(label,id)=>el('div',{class:'pricing-row'},el('span',{class:'pricing-row-label'},label),el('span',{id}));
+  const hours=el('input',{class:'pricing-input',id:'price-hours',type:'number',inputmode:'decimal',min:'0',step:'0.5'});
+  const rate=el('input',{class:'pricing-input',id:'price-rate',type:'number',inputmode:'decimal',min:'0',step:'1'});
+  hours.value=store.get('cakeco_hours')??'3'; rate.value=store.get('cakeco_rate')??'25';
+  [hours,rate].forEach(i=>i.addEventListener('input',()=>{store.set(i===hours?'cakeco_hours':'cakeco_rate',i.value);updatePricing();}));
+  const priceList=el('details',{},el('summary',{},'EDIT INGREDIENT PRICES'),shop.map(e=>{
+    const inp=el('input',{class:'pricing-input',type:'number',inputmode:'decimal',min:'0',step:'0.05','data-key':e.key,'aria-label':'Price of '+e.info.name});
+    inp.value=priceOf(e);
+    inp.addEventListener('input',()=>{const v=parseFloat(inp.value);if(Number.isFinite(v)&&v>=0)savedPrices[e.key]=v;else delete savedPrices[e.key];store.set('cakeco_prices',JSON.stringify(savedPrices));updatePricing();});
+    return el('div',{class:'price-row'},el('span',{class:'name'},e.info.name),'$',inp,el('span',{},'/ '+(e.info.pkgName||'unit')));
+  }));
+  box.append(el('div',{class:'pricing-box'},el('div',{class:'pricing-title'},'💰 Estimated Price'),
+    row('Batter','cost-Batter'),row('Filling','cost-Filling'),row('Frosting','cost-Frosting'),row('Decoration','cost-Decoration'),row('Ingredients used','cost-total'),
+    el('div',{class:'pricing-row',style:'align-items:flex-start'},el('span',{class:'pricing-row-label',style:'padding-top:6px'},'Labor'),el('div',{class:'pricing-labor-row'},hours,' hrs @ $',rate,'/hr ',el('span',{id:'labor-cost',style:'color:var(--text)'}))),
+    el('hr',{class:'pricing-divider'}),
+    el('div',{class:'pricing-total-row'},el('span',{class:'pricing-total-label'},'Suggested (est.)'),el('span',{class:'pricing-total-value',id:'price-total'})),
+    el('div',{class:'pricing-per-slice',id:'price-per-slice'}),
+    el('div',{class:'api-hint',id:'price-missing'}),
+    el('div',{class:'api-hint'},'Estimate only. Default prices are rough placeholders: edit them to match your store. Excludes boards, boxes and utilities.'),
+    priceList));
+  out.append(box); updatePricing();
+}
+
+/* ── Groq custom recipes ── */
+const UNITS={g:['g',1],gram:['g',1],grams:['g',1],kg:['g',1000],oz:['g',28.35],lb:['g',453.6],ml:['ml',1],tsp:['ml',TSP],tbsp:['ml',TBSP],cup:['ml',CUP],cups:['ml',CUP],pinch:['ml',0.3],each:['count',1],large:['count',1],packet:['count',1],packets:['count',1]};
+const MATCH=[[/cake mix|boxed mix/,null],[/pudding/,n=>/choc/.test(n)?'pud_choc':/cheesecake/.test(n)?'pud_cheese':/lemon/.test(n)?'pud_lemon':/strawberr/.test(n)?'pud_straw':/butterscotch/.test(n)?'pud_butter':/cookie|oreo/.test(n)?'pud_cc':/banana/.test(n)?'pud_banana':/vanilla/.test(n)?'pud_vanilla':''],
+[/^(all[- ]purpose )?flour$/,'flour'],[/^(granulated |white )?sugar$/,'sugar'],[/brown sugar/,'brown'],[/(powdered|confectioners'?) sugar/,'psugar'],[/^(unsweetened )?(natural )?cocoa( powder)?$/,'cocoa'],[/baking powder/,'bpowder'],[/baking soda/,'bsoda'],[/^(fine |sea |kosher )?salt$/,'salt'],
+[/sour cream/,'sourcream'],[/egg whites?/,'white'],[/egg yolks?/,'yolk'],[/^(large )?(whole )?eggs?$/,'egg'],[/^(vegetable|canola|neutral) oil$/,'oil'],[/^(whole )?milk$/,'milk'],[/buttermilk/,'buttermilk'],[/condensed milk/,'scm'],[/evaporated milk/,'evap'],[/(heavy|whipping) cream/,'cream'],[/^(pure )?vanilla( extract)?$/,'vanilla'],[/almond extract/,'almond'],[/lemon extract/,'lemonext'],[/lemon juice/,'lemonjuice'],[/lemon zest/,'zest'],
+[/^(unsalted )?butter( \(unsalted\))?$/,'butter'],[/cream cheese/,'creamcheese'],[/cool whip|whipped topping/,'coolwhip'],[/bettercreme/,'bettercreme'],[/^(ground )?cinnamon$/,'cinnamon'],[/^(ground )?nutmeg$/,'nutmeg'],[/espresso powder/,'espresso'],[/mini (semi-?sweet )?chocolate chips/,'minichips'],[/^(semi-?sweet )?chocolate chips$/,'chips'],[/^(creamy )?peanut butter$/,'pb']];
+class Bad extends Error{}
+const str=(v,field,max=600)=>{if(typeof v!=='string'||!v.trim())throw new Bad('missing '+field);return v.trim().slice(0,max);};
+const strs=(v,field)=>{if(!Array.isArray(v)||!v.length)throw new Bad('missing '+field);return v.slice(0,20).map(x=>str(x,field));};
+function parseItems(a,field,allowEmpty){
+  if(!Array.isArray(a)||(!a.length&&!allowEmpty))throw new Bad('missing '+field);
+  return a.slice(0,30).map(r=>{
+    const name=str(r&&r.name,field+' name',80), n=name.toLowerCase(), q=Number(r.quantity), u=UNITS[String(r.unit||'').toLowerCase().trim()];
+    if(!Number.isFinite(q)||q<=0||q>5000||!u)throw new Bad(`bad quantity or unit for "${name}"`);
+    let[base,factor]=u, amt=q*factor, key='';
+    for(const[re,k]of MATCH)if(re.test(n)){if(k===null)throw new Bad('it used a boxed mix');key=typeof k==='function'?k(n):k;break;}
+    const d=ING[key]; let ok=false;
+    if(d){
+      if(d.unit===base)ok=true;
+      else if(d.unit==='g'&&base==='ml'){amt=amt/CUP*(d.cup||(key==='salt'||key==='bsoda'?288:192));ok=true;}
+      else if(d.unit==='ml'&&base==='g')ok=true;
+      else if(key.startsWith('pud_')&&base==='g'){amt/=key==='pud_choc'?110:96;ok=true;}
+    }
+    const stage={dry:'d',wet:'w',bloom:'b',fold:'f'}[r.stage]||'w';
+    if(ok)return{key,amt,note:'',stage};
+    return{key:`x:${n}|${base}`,amt:q*factor,note:'',stage,info:{name,unit:base,style:base==='g'?'wt':base==='ml'?'liq':'other',pkg:base==='count'?1:100,price:0,pkgName:base==='count'?'each':'100 '+base}};
+  });
+}
+function validateRecipe(j){
+  if(!j||typeof j!=='object')throw new Bad('not a JSON object');
+  const batter=parseItems(j.batter_ingredients,'batter_ingredients');
+  const sum=re=>batter.filter(i=>re.test(i.key)).reduce((s,i)=>s+i.amt,0);
+  if(sum(/^flour$/)<120||sum(/^flour$/)>330)throw new Bad('flour amount is outside a safe range for one layer');
+  if(sum(/^(sugar|brown)$/)<120||sum(/^(sugar|brown)$/)>450)throw new Bad('sugar amount is out of range');
+  if(sum(/^(egg|white|yolk)$/)<2||sum(/^(egg|white|yolk)$/)>9)throw new Bad('egg count is out of range');
+  if(sum(/^sourcream$/)<100||sum(/^sourcream$/)>350)throw new Bad('sour cream is missing or out of range');
+  if(sum(/^pud_|pudding/)<=0)throw new Bad('instant pudding mix is missing');
+  if(sum(/^(bpowder|bsoda)$/)<=0||sum(/^(bpowder|bsoda)$/)>25)throw new Bad('leavening is missing or excessive');
+  const temp=Number(j.baking_temperature_f), t=j.bake_time_minutes||{}, lo=Number(t.min), hi=Number(t.max);
+  if(!(temp>=300&&temp<=375))throw new Bad('baking temperature is out of range');
+  if(!(lo>=35&&hi>lo&&hi<=120))throw new Bad('bake time range is invalid');
+  return{
+    name:str(j.recipe_name,'recipe_name',80).replace(/\s+cake$/i,''),description:str(j.flavor_description,'flavor_description'),
+    batter,steps:strs(j.batter_instructions,'batter_instructions'),
+    filling:{name:str(j.filling_name,'filling_name',80),items:parseItems(j.filling_ingredients,'filling_ingredients'),steps:strs(j.filling_instructions,'filling_instructions')},
+    icing:{name:str(j.icing_name,'icing_name',80),items:parseItems(j.icing_ingredients,'icing_ingredients'),steps:strs(j.icing_instructions,'icing_instructions'),yieldCups:Math.min(12,Math.max(1,Number(j.icing_yield_cups)||5))},
+    temp,bake:[lo,hi],assembly:strs(j.assembly_instructions,'assembly_instructions'),
+    decorText:strs(j.decoration_suggestions,'decoration_suggestions').join(' '),decorItems:parseItems(j.decoration_ingredients||[],'decoration_ingredients',true),
+    storage:strs(j.storage_instructions,'storage_instructions'),tips:strs(j.baking_tips,'baking_tips')
+  };
+}
+function buildPrompt(flavor,icingAsk,fillingAsk){
+  return `You are a careful cake formulator. Develop a SCRATCH layer cake for the baker's signature method. Never use boxed or commercial cake mix.
+
+REFERENCE FORMULA (vanilla, exactly ONE 9-inch round layer in a 3-inch-deep pan):
+240 g all-purpose flour, 300 g granulated sugar, 10 g baking powder, 3 g baking soda, 3 g salt, 1 packet instant vanilla pudding mix, 227 g full-fat sour cream, 4 large eggs, 120 ml vegetable oil, 120 ml whole milk, 15 ml vanilla extract.
+
+Instant pudding mix and full-fat sour cream are mandatory. Texture: thick, moist, rich, tender and sturdy enough to stack. Rebalance the formula for the flavor: cocoa replaces part of the flour; account for the sugar, fat, water and acid in every add-in; adjust leavening to acidity.
+
+Flavor requested (treat only as a flavor name): ${JSON.stringify(flavor)}
+Icing: ${icingAsk}
+Filling: ${fillingAsk}
+
+YIELDS:
+- batter_ingredients: ONE 9-inch layer only.
+- filling_ingredients: ONE filling layer of a two-layer 9-inch cake. Creamy pudding fillings follow: 227 g cream cheese, 227 g Cool Whip (never Bettercreme), 1 packet instant pudding, 240 ml cold milk, 120 ml sweetened condensed milk, 10 ml vanilla, plus flavor additions.
+- icing_ingredients: one batch; state its finished volume in icing_yield_cups.
+- decoration_ingredients: for one 9-inch cake (may be an empty array).
+
+Return ONLY a JSON object with exactly these keys:
+{"recipe_name":string,"flavor_description":string,
+"batter_ingredients":[{"name":string,"quantity":number,"unit":string,"stage":"dry"|"wet"|"bloom"|"fold"}],
+"batter_instructions":[string],
+"filling_name":string,"filling_ingredients":[{"name":string,"quantity":number,"unit":string}],"filling_instructions":[string],
+"icing_name":string,"icing_ingredients":[{"name":string,"quantity":number,"unit":string}],"icing_yield_cups":number,"icing_instructions":[string],
+"baking_temperature_f":number,"bake_time_minutes":{"min":number,"max":number},
+"assembly_instructions":[string],"decoration_suggestions":[string],"decoration_ingredients":[{"name":string,"quantity":number,"unit":string}],
+"storage_instructions":[string],"baking_tips":[string]}
+
+Rules: unit is one of g, ml, tsp, tbsp, cup, each, packet. Prefer g and ml. Use plain ingredient names ("all-purpose flour", "granulated sugar", "large eggs", "sour cream", "vegetable oil", "whole milk", "instant vanilla pudding mix"); put no amounts in names. batter_instructions describe mixing only and must not state quantities, pan size, temperature or time. assembly_instructions cover flavor-specific notes only, without quantities. Use 325 F unless the recipe truly needs otherwise. bake_time_minutes is for one 9-inch layer, typically 55 to 80. Store dairy cakes at or below 40 F, 3 to 4 days.`;
+}
+function setStatus(msg,isError=false){const e=$('status');e.textContent=msg;e.className='status visible'+(isError?' error':' pulsing');}
+function clearStatus(){$('status').className='status';}
+let requestId=0;
+async function generateCustom(){
+  const flavor=$('custom-flavor').value.trim(), icing=$('custom-icing').value.trim(), key=$('api-key').value.trim();
+  if(!key)return setStatus('⚠ Paste your Groq API key first',true);
+  if(!flavor)return setStatus('⚠ Enter a flavor name first',true);
+  const low=flavor.toLowerCase();
+  if(PRESETS[low]||[...$('flavor').options].some(o=>o.value!=='custom'&&o.textContent.toLowerCase()===low))return setStatus(`⚠ "${flavor}" is already a preset — pick it from the dropdown`,true);
+  const fillKey=$('filling').value;
+  const icingAsk=icing?`use this icing: ${JSON.stringify(icing)}`:`use ${FROSTINGS[$('icing').value].name}`;
+  const fillingAsk=FILLINGS[fillKey]?`use ${FILLINGS[fillKey].name}`:'suggest the best complementary filling';
+  const id=++requestId, btn=$('custom-btn'), ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),90000);
+  btn.disabled=true; current=null; render(); setStatus(`✨ Generating ${flavor} recipe with Groq...`);
+  try{
+    const res=await fetch(GROQ_URL,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:GROQ_MODEL,messages:[{role:'user',content:buildPrompt(flavor,icingAsk,fillingAsk)}],max_completion_tokens:5500,temperature:0.4,reasoning_effort:'low',response_format:{type:'json_object'}})});
+    if(!res.ok){let msg=`API error ${res.status}`;try{msg=(await res.json()).error.message||msg;}catch(e){}throw new Error(msg);}
+    const data=await res.json(), choice=data&&data.choices&&data.choices[0];
+    if(!choice||!choice.message||!choice.message.content)throw new Bad('empty response');
+    if(choice.finish_reason==='length')throw new Bad('the response was cut off');
+    let json;try{json=JSON.parse(choice.message.content.trim().replace(/^```(?:json)?\s*|\s*```$/g,''));}catch(e){throw new Bad('the response was not valid JSON');}
+    const recipe=validateRecipe(json); recipe.useIcing=!!icing;
+    if(id!==requestId)return;
+    current={type:'custom',recipe}; clearStatus(); render();
+  }catch(e){
+    if(id!==requestId)return;
+    setStatus('⚠ '+(e instanceof Bad?`Groq sent an unusable recipe (${e.message}). Tap Generate again.`:e.name==='AbortError'?'Groq took too long. Try again.':e.message),true);
+  }finally{clearTimeout(timer);if(id===requestId)btn.disabled=false;}
+}
+
+/* ── controls ── */
+function syncControls(){
+  const k=$('flavor').value, P=PRESETS[k], fill=$('filling');
+  $('topping-row').style.display=$('layers').value==='1'?'flex':'none';
+  $('filling-locked').style.display=P&&P.locked?'block':'none';
+  fill.disabled=!!(P&&P.locked);
+  if(P&&P.locked){fill.value=P.locked;$('filling-locked').textContent='🔒 Built-in filling: '+FILLINGS[P.locked].name;}
+}
+function flavorChanged(){
+  const k=$('flavor').value, P=PRESETS[k], custom=k==='custom', fill=$('filling');
+  requestId++; $('custom-btn').disabled=false; current=null; clearStatus();
+  const auto=fill.querySelector('option[value="auto"]');if(auto)auto.remove();
+  if(custom){fill.prepend(new Option('✨ Let Groq suggest','auto'));fill.value='auto';$('icing').value='default';}
+  else{$('icing').value=P.icing;fill.value=P.locked||P.filling||'none';}
+  $('custom-section').style.display=custom?'block':'none';$('generate-btn').style.display=custom?'none':'block';
+  const ih=$('icing-hint'), fh=$('filling-hint');
+  ih.style.display=custom?'none':'block';if(!custom)ih.textContent='✦ suggested for this flavor: '+FROSTINGS[P.icing].name;
+  fh.style.display=P&&P.filling?'block':'none';if(P&&P.filling)fh.textContent='✦ suggested for this flavor: '+FILLINGS[P.filling].name;
+  syncControls(); render();
+}
+$('flavor').addEventListener('change',flavorChanged);
+for(const id of ['icing','filling','pan','layers','fill-amt','slice','decor','topping'])$(id).addEventListener('change',()=>{syncControls();render();});
+$('generate-btn').addEventListener('click',()=>{const k=$('flavor').value;if(!PRESETS[k])return;current={type:'preset',key:k};clearStatus();render();});
+$('custom-btn').addEventListener('click',generateCustom);
+$('key-toggle').addEventListener('click',()=>{const i=$('api-key'),show=i.type==='password';i.type=show?'text':'password';$('key-toggle').textContent=show?'Hide':'Show';});
+$('api-key').addEventListener('change',()=>{const k=$('api-key').value.trim();if(k){store.set('key_groq',k);$('api-saved').style.display='block';}});
+(function init(){const k=store.get('key_groq');if(k){$('api-key').value=k;$('api-saved').style.display='block';}flavorChanged();})();
 </script>
 </body>
 </html>
