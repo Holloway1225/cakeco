@@ -1008,6 +1008,8 @@ function layoutLabel(ctx,d,W,hs,body){
   add('Ingredients:',d.ingredients||'—');
   if(d.contains)add('Contains:',d.contains);
   if(d.mayContain){const m=d.mayContain.match(/^(may contain:?)\s*(.*)$/is);if(m)add('May contain:',m[2]);else info.push(...wrapRuns(ctx,[{t:d.mayContain,bold:true}],body,cw));}
+  if(d.mfrCross)add('Ingredient package warnings:',d.mfrCross);
+  if(d.kitchenCross)add('Our kitchen:',d.kitchenCross);
   if(d.storage)add('Storage:',d.storage);
   // net weight | date
   const netPt=Math.max(body,10), half=cw*0.42;
@@ -1055,7 +1057,9 @@ function drawLabel(ctx,d,W,fit,mono){
   // tagline + gold rule, positioned as in the reference design
   ctx.fillStyle='#000';ctx.font=font(L.tagPt,true,false);
   const px=u=>lx+(u-LOGO_BOX.x)*k, py=v=>ly+(v-LOGO_BOX.y)*k;
-  spacedText(ctx,(d.tagline||'').toUpperCase(),px(730),py(246),644*k);
+  const tag=(d.tagline||'').toUpperCase(),natural=ctx.measureText(tag).width;
+  if(natural>644*k)ctx.font=font(L.tagPt*644*k/natural,true,false); // a long tagline shrinks instead of running off
+  spacedText(ctx,tag,px(730),py(246),644*k);
   let y=ly+L.headH;
   const rule=ctx.createLinearGradient(px(410),0,px(1125),0);
   rule.addColorStop(0,mono?'#000':'rgba(165,124,31,0)');rule.addColorStop(.18,gold);rule.addColorStop(.82,gold);rule.addColorStop(1,mono?'#000':'rgba(165,124,31,0)');
@@ -1082,6 +1086,7 @@ const sizeInches=d=>d.size==='custom'?[d.cw,d.ch]:SIZES[d.size]||SIZES['6x4'];
 function measureLabel(d){const c=document.createElement('canvas').getContext('2d'),[w,h]=sizeInches(d);const f=fitLabel(c,d,w*72,h*72);return{...f,wIn:w,hIn:f.height/72};}
 function labelCanvas(d,dpi,mono){
   const [w]=sizeInches(d), m=measureLabel(d), canvas=document.createElement('canvas');
+  if(!m.fits)throw new Error('Label content does not fit the selected size; export blocked.');
   canvas.width=Math.round(w*dpi);canvas.height=Math.round(m.hIn*dpi);
   const ctx=canvas.getContext('2d');ctx.scale(dpi/72,dpi/72);drawLabel(ctx,d,w*72,m,mono);
   return canvas;
@@ -1168,9 +1173,9 @@ const INHERENT={flour:['Wheat'],egg:['Eggs'],white:['Eggs'],yolk:['Eggs'],milk:[
 function getProduct(id){
   if(PRODUCTS[id])return PRODUCTS[id];
   const k=ING[id]?id:null, whole=WHOLE_FOODS.includes(id);
-  return{id,key:k,productName:k?ING[id].name:'',brand:BRANDS[id]||'',labelName:k?LABEL_NAMES[id]||ING[id].name.toLowerCase():'',ingredients:'',single:whole,contains:[],mayContain:'',gPerCup:'',gPerEach:'',verified:whole};
+  return{id,key:k,productName:k?ING[id].name:'',brand:BRANDS[id]||'',labelName:k?LABEL_NAMES[id]||ING[id].name.toLowerCase():'',ingredients:'',single:whole,contains:[],mayContain:'',gPerCup:'',gPerEach:'',gPerPackage:'',genericOk:false,rawPaste:'',containsText:'',history:[],verified:whole};
 }
-function saveProduct(p){p.updated=new Date().toISOString();PRODUCTS[p.id]=p;return save(LS.products,PRODUCTS);}
+function saveProduct(p){p.updated=new Date().toISOString();const old=PRODUCTS[p.id];PRODUCTS[p.id]=p;if(save(LS.products,PRODUCTS))return true;if(old)PRODUCTS[p.id]=old;else delete PRODUCTS[p.id];return false;}
 const productTitle=p=>(p.brand&&!(p.productName||'').toLowerCase().includes(p.brand.toLowerCase())?p.brand+' ':'')+(p.productName||p.labelName||'Unnamed product');
 function allProducts(){const ids=new Set([...Object.keys(ING),...Object.keys(PRODUCTS)]);return[...ids].map(getProduct).sort((a,b)=>productTitle(a).localeCompare(productTitle(b)));}
 const productComplete=p=>!!(p.verified&&p.labelName&&(p.single||p.ingredients.trim()));
@@ -1182,19 +1187,56 @@ const COUNT_UNITS=['each','packet'];
 const UNIT_LIST=[...Object.keys(WEIGHT_UNITS),...Object.keys(VOLUME_UNITS),...COUNT_UNITS];
 const CUP_G={flour:120,sugar:200,brown:220,psugar:120,cocoa:85,bpowder:192,bsoda:288,salt:288,sourcream:230,oil:218,milk:244,buttermilk:245,water:237,cream:238,scm:306,evap:252,vanilla:208,almond:208,lemonext:208,strawext:208,bananaext:208,lemonjuice:244,zest:96,vinegar:238,butter:227,creamcheese:232,coolwhip:75,pb:258,cookiebutter:265,sdpowder:100,strawberries:165,blueberries:150,peaches:170,carrot:110,pineapple:240,pecans:110,coconut:85,sprinkles:160,minichips:180,chips:170,germanchoc:170,reeses:170,graham:100,mallows:50,mcreme:96,espresso:96,cinnamon:125,nutmeg:106,ginger:96,cloves:101,allspice:96,pie_straw:280,pie_blue:280,pie_apple:260,pie_peach:270,pie_cherry:280,curd:300,nutella:296,caramel:300,jam:320,fudge:300};
 const EACH_G={egg:50,white:33,yolk:18,banana:118,oreo:11.3,chipsahoy:11,nilla:3.7,pud_vanilla:96,pud_choc:110,pud_cheese:96,pud_lemon:96,pud_straw:96,pud_butter:96,pud_cc:119,pud_banana:96};
-function toGrams(qty,unit,p){
-  const q=Number(qty);if(!Number.isFinite(q)||q<0)return null;
-  if(WEIGHT_UNITS[unit])return q*WEIGHT_UNITS[unit];
-  if(VOLUME_UNITS[unit]){const cup=Number(p.gPerCup)||CUP_G[p.key];return cup?q*VOLUME_UNITS[unit]/236.588*cup:null;}
-  if(COUNT_UNITS.includes(unit)){const each=Number(p.gPerEach)||EACH_G[p.key];return each?q*each:null;}
-  return null;
+/* strict number: blank, text, negatives and "1,5" are all invalid (null), never zero */
+const strictNum=v=>{const t=String(v??'').trim();return /^(\d+(\.\d*)?|\.\d+)$/.test(t)?+t:null;};
+const filled=v=>String(v??'').trim()!=='';
+/* a product that is not the built-in default brand must not silently borrow generic weights */
+const otherBrand=p=>!ING[p.id]||String(p.brand||'').trim().toLowerCase()!==String(BRANDS[p.id]||'').toLowerCase();
+function genericFigure(unit,key){
+  if(VOLUME_UNITS[unit])return CUP_G[key]||null;
+  if(unit==='packet')return String(key).startsWith('pud_')?EACH_G[key]:null;
+  return EACH_G[key]||null;
 }
-const rowGrams=r=>r.grams!==''&&r.grams!=null&&Number.isFinite(+r.grams)&&+r.grams>=0?+r.grams:toGrams(r.qty,r.unit,getProduct(r.pid));
+function convert(qty,unit,p){
+  const q=strictNum(qty);
+  if(q===null)return{g:null,error:'Quantity is blank or not a valid number (negatives are not allowed).'};
+  if(WEIGHT_UNITS[unit])return{g:q*WEIGHT_UNITS[unit],basis:'weight'};
+  const volume=!!VOLUME_UNITS[unit];
+  if(!volume&&!COUNT_UNITS.includes(unit))return{g:null,error:'Unknown unit.'};
+  const what=volume?'density (g per cup)':unit==='packet'?'package weight':'item weight';
+  let own=volume?p.gPerCup:unit==='packet'?p.gPerPackage:p.gPerEach;
+  if(unit==='packet'&&!filled(own)&&String(p.key).startsWith('pud_'))own=p.gPerEach;
+  const times=g=>volume?q*VOLUME_UNITS[unit]/236.588*g:q*g;
+  if(filled(own)){
+    const v=strictNum(own);
+    return v>0?{g:times(v),basis:'brand'}:{g:null,error:`The saved ${what} for this product is invalid.`};
+  }
+  const generic=genericFigure(unit,p.key);
+  if(!generic)return{g:null,error:`No ${what} for this product. Enter it in Edit info, or enter weighed grams.`};
+  if(otherBrand(p)&&!p.genericOk)return{g:null,error:`This brand has no confirmed ${what}. Enter it in Edit info, or confirm the generic figure there.`};
+  return{g:times(generic),basis:'generic'};
+}
+function toGrams(qty,unit,p){return convert(qty,unit,p).g;}
+/* status: measured (your scale) · recipe/entered (weight typed as quantity) · estimate (converted) */
+function rowWeight(r){
+  const p=getProduct(r.pid),c=convert(r.qty,r.unit,p);
+  let out;
+  if(strictNum(r.qty)===null)out={g:null,error:c.error};
+  else if(filled(r.grams)){
+    const v=strictNum(r.grams);
+    out=v===null?{g:null,error:'Weighed grams is not a valid number.'}:{g:v,status:'measured'};
+  }else if(c.g===null)out={g:null,error:c.error};
+  else if(c.basis==='weight')out={g:c.g,status:r.edited?'entered':'recipe'};
+  else out={g:c.g,status:'estimate',basis:c.basis,sig:[r.pid,r.qty,r.unit,c.g.toFixed(3),c.basis].join('|')};
+  if(out.g===0&&!r.zeroOk)out.needsZero=true;
+  out.accepted=out.status!=='estimate'||r.accepted===out.sig;
+  return out;
+}
 
 /* ── allergen detection ── nine major allergens, specific names for nuts, fish and shellfish */
 const ALLERGEN_RULES=[
- ['Wheat',/\b(wheat|semolina|durum|spelt|farina|farro|graham)\b/,/buckwheat/g],
- ['Milk',/\b(milk|buttermilk|butterfat|butter|cream|cheese|whey|casein|caseinate|yogurt|lactose|ghee|dairy)\b/,/(cocoa|peanut|cookie|shea|apple|sunflower|almond) butter|cream of tartar|(coconut|almond|soy|oat|rice) (milk|cream)|non-?dairy/g],
+ ['Wheat',/\b(wheat|semolina|durum|spelt|farina|farro|graham)\b|\benriched (unbleached |bleached )?flour\b/,/buckwheat/g],
+ ['Milk',/\b(milks?|milkfat|buttermilk|butterfat|butter|creams?|cheeses?|whey|casein|caseinate|yogurt|lactose|lactalbumin|ghee|dairy)\b/,/(cocoa|peanut|cookie|shea|apple|sunflower|almond) butter|cream of tartar|(coconut|almond|soy|oat|rice) (milk|cream)|non-?dairy/g],
  ['Eggs',/\b(egg|eggs|albumen|albumin|meringue)\b/],
  ['Soy',/\b(soy|soya|soybean|soybeans|tofu|edamame)\b/,/(soybean|soy) oil/g],
  ['Peanuts',/\bpeanuts?\b/,/peanut oil/g],
@@ -1211,58 +1253,102 @@ function detectAllergens(text){
   if(/\bshellfish\b/.test(t)&&!out.some(a=>['Shrimp','Crab','Lobster','Crawfish'].includes(a)))out.push('Crustacean shellfish (specify species)');
   return out;
 }
-function productAllergens(p){
-  const set=new Set([...(INHERENT[p.key]||[]),...(p.contains||[])]);
-  detectAllergens(p.ingredients.trim()?p.ingredients+' '+p.labelName:p.labelName+' '+p.productName).forEach(a=>set.add(a));
-  return[...set];
+const declaredAllergens=p=>[...new Set(p.contains||[])];
+function detectedAllergens(p){
+  return[...new Set([...(INHERENT[p.key]||[]),...detectAllergens(p.ingredients.trim()?p.ingredients+' '+p.labelName:p.labelName+' '+p.productName)])];
 }
+function productAllergens(p){return[...new Set([...declaredAllergens(p),...detectedAllergens(p)])];}
 const sortAllergens=a=>[...new Set(a)].sort((x,y)=>(ORDER.indexOf(x)+99)%99-(ORDER.indexOf(y)+99)%99);
 
-/* split a pasted package panel into ingredient list, Contains and cross-contact parts */
+/* split a pasted package panel. The caller keeps the original text; this only proposes fields to review. */
+const SECTION_RULES=[
+ ['cross',/\b(may (also )?contain|manufactured (on|in)|produced (on|in)|processed (on|in)|made (on|in) (a |the )?(facility|shared|equipment|plant))\b/gi],
+ ['contains',/\bcontains\s*:(?!\s*(less|\d|one or more))|(?<=[.\])*]\s?)contains (?=(wheat|milk|egg|soy|peanut|tree|almond|pecan|sesame|fish))|\ballergens?( information| statement)?\s*:/gi],
+ ['other',/\b(distributed by|manufactured by|dist\. by|packed for|produced by)\b/gi]];
 function parsePasted(text){
-  let t=String(text||'').replace(/\s+/g,' ').trim().replace(/^ingredients?\s*:\s*/i,'');
+  const t=String(text||'').replace(/\s+/g,' ').trim().replace(/^ingredients?\s*:\s*/i,'');
+  const depth=i=>{let d=0;for(const ch of t.slice(0,i)){if(ch==='('||ch==='[')d++;if(ch===')'||ch===']')d--;}return d;};
+  const marks=[];
+  for(const[type,re]of SECTION_RULES)for(const m of t.matchAll(re))if(depth(m.index)<=0)marks.push({type,i:m.index});
+  marks.sort((a,b)=>a.i-b.i);
   const letters=t.replace(/[^a-z]/gi,'');
-  if(letters&&letters.replace(/[^A-Z]/g,'').length/letters.length>0.7)t=t.toLowerCase().replace(/\bfd&c\b/g,'FD&C');
-  let may='',contains='';
-  const mi=t.search(/\b(may contain|manufactured (on|in)|produced (on|in)|processed (on|in)|made (on|in) (a )?(facility|shared|equipment))/i);
-  if(mi>=0){may=t.slice(mi).trim();t=t.slice(0,mi);}
-  const ci=t.search(/\b(contains\s*:|contains (?=(wheat|milk|egg|soy|peanut|tree|almond|pecan|sesame))|allergens?\s*:)/i);
-  if(ci>=0&&/[.\])]\s*$/.test(t.slice(0,ci))){contains=t.slice(ci).trim();t=t.slice(0,ci);}
-  return{ingredients:t.trim().replace(/[.;,\s]+$/,''),contains:detectAllergens(contains),containsText:contains,mayContain:may};
+  const caps=letters&&letters.replace(/[^A-Z]/g,'').length/letters.length>0.7;
+  const tidy=s=>{s=s.trim();if(caps)s=s.toLowerCase().replace(/\bfd&c\b/g,'FD&C');return s;};
+  let contains='',may=[],other=[];
+  marks.forEach((m,n)=>{
+    const seg=t.slice(m.i,marks[n+1]?marks[n+1].i:t.length).trim();
+    if(m.type==='cross')may.push(tidy(seg));
+    else if(m.type==='other')other.push(seg);
+    else{const end=seg.indexOf('.');const head=end<0?seg:seg.slice(0,end+1);contains+=(contains?' ':'')+head;const rest=seg.slice(head.length).trim();if(rest)other.push(rest);}
+  });
+  return{ingredients:tidy(marks.length?t.slice(0,marks[0].i):t).replace(/[.;,\s]+$/,''),contains:detectAllergens(contains),containsText:contains,mayContain:may.join(' '),unassigned:other.join(' ')};
 }
 
 /* ── production record → label facts ── */
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36);};
+const sentence=s=>{s=String(s).trim();if(!s)return'';s=s[0].toUpperCase()+s.slice(1);return/[.!?]$/.test(s)?s:s+'.';};
 function calcRecord(rec){
-  const map=new Map(),problems=[],allergens=new Set(),warnings=[],crossSources=[],used=[];
+  const map=new Map(),problems=[],warnings=[],mfr=new Map(),used=[],found=new Map(),estimates=[];
   for(const c of rec.components){
     if(!c.included)continue;
-    const portion=Math.max(0,+c.portion||0)/100;
-    if(!portion){problems.push(`"${c.name}" is checked but set to 0% used. Uncheck it or enter the portion.`);continue;}
+    const pct=strictNum(c.portion);
+    if(pct===null||pct>1000){problems.push(`"${c.name}": % used is blank or invalid.`);}
+    else if(pct===0&&!c.zeroOk){problems.push(`"${c.name}" is at 0% used. Confirm zero usage or uncheck the component.`);}
+    if(pct===0&&c.zeroOk)continue;
+    const portion=(pct??0)/100;
     for(const r of c.rows){
       if(!r.include)continue;
-      const p=getProduct(r.pid),g=rowGrams(r),title=productTitle(p);
-      if(g===0)continue;
-      if(g===null)problems.push(`No reliable weight for ${title} (${r.qty||'?'} ${r.unit}). Enter the grams.`);
+      const p=getProduct(r.pid),w=rowWeight(r),title=productTitle(p);
+      if(w.g===0&&!w.needsZero)continue;                      // confirmed zero usage
+      if(w.error)problems.push(`${title}: ${w.error}`);
+      if(w.needsZero)problems.push(`${title} is zero. Confirm zero used or uncheck it.`);
       if(!productComplete(p))problems.push(`Verify the product information for ${title}.`);
-      productAllergens(p).forEach(a=>allergens.add(a));
+      if(w.status==='estimate'&&!w.accepted)estimates.push({row:r,title,component:c.name,g:w.g,basis:w.basis,sig:w.sig,qty:r.qty,unit:r.unit});
+      const declared=declaredAllergens(p),detected=detectedAllergens(p);
+      for(const name of new Set([...declared,...detected])){
+        const a=found.get(name)||{name,declared:[],detected:[],parts:[]};
+        if(declared.includes(name))a.declared.push(title);else a.detected.push(title);
+        a.parts.push(JSON.stringify([c.name,r.pid,p.brand,p.labelName,p.ingredients,declared,r.qty,r.unit,r.grams,c.portion]));
+        found.set(name,a);
+      }
       if(/\blecithin\b/i.test(p.ingredients)&&!/(soy|sunflower)[a-z ]*lecithin/i.test(p.ingredients))warnings.push(`${title} lists lecithin without a source. Check whether it is soy.`);
-      if(p.mayContain)crossSources.push(p.mayContain);
+      if(p.mayContain.trim()){const s=sentence(p.mayContain);mfr.set(s.toLowerCase(),s);}
       const sub=p.single?'':p.ingredients.trim().replace(/[.\s]+$/,'');
       const name=(p.labelName||p.productName||'UNNAMED INGREDIENT').trim();
       const sig=(name+'|'+sub).toLowerCase();
       const e=map.get(sig)||{name,sub,grams:0,unknown:false};
-      if(g===null)e.unknown=true;else e.grams+=g*portion;
+      if(w.g===null)e.unknown=true;else e.grams+=w.g*portion;
       map.set(sig,e);
-      used.push({component:c.name,product:title,qty:r.qty,unit:r.unit,portion:c.portion,grams:g===null?null:g*portion});
+      used.push({component:c.name,product:title,qty:r.qty,unit:r.unit,portion:c.portion,grams:w.g===null?null:w.g*portion,status:w.status||'invalid',basis:w.basis||''});
     }
   }
+  // allergens: declared ones are locked; detected ones can be corrected only with a current, documented reason
+  const added=rec.added||[],corrections=rec.corrections||{};
+  const allergenList=[...found.values()].map(a=>{
+    a.sig=hash(a.parts.sort().join('\n'));
+    const c=corrections[a.name],locked=a.declared.length>0||a.name.includes('(specify');
+    a.locked=locked;a.correction=c||null;
+    a.removed=!locked&&!!c&&c.sig===a.sig&&String(c.reason).trim().length>=8;
+    a.stale=!locked&&!!c&&!a.removed;
+    if(a.stale)problems.push(`Review your ${a.name} correction again: the ingredients behind it changed.`);
+    if(a.name.includes('(specify'))problems.push(`${a.name}: name the exact one in Edit info for ${[...a.declared,...a.detected].join(', ')}.`);
+    delete a.parts;return a;
+  });
+  const allergens=sortAllergens([...allergenList.filter(a=>!a.removed).map(a=>a.name),...added]);
   const items=[...map.values()].sort((a,b)=>b.grams-a.grams);
   const text=items.map(i=>i.sub&&i.sub.toLowerCase()!==i.name.toLowerCase()?`${i.name} (${i.sub})`:i.name).join(', ');
-  return{items,used,problems:[...new Set(problems)],warnings:[...new Set(warnings)],allergens:sortAllergens([...allergens]),cross:[...new Set(crossSources)],
+  return{items,used,estimates,problems:[...new Set(problems)],warnings:[...new Set(warnings)],allergens,allergenList,added,mfrCross:[...mfr.values()],
     ingredients:text?text[0].toUpperCase()+text.slice(1)+'.':''};
 }
 const containsSentence=a=>a.length?a.map((x,i)=>i?x.toLowerCase():x).join(', ')+'.':'';
-function netGrams(n){return n.mode==='g'?(+n.g||0):(+n.lb||0)*453.592+(+n.oz||0)*28.3495;}
+function netError(n){
+  const fields=n.mode==='g'?[n.g]:[n.lb,n.oz];
+  if(!fields.some(filled))return 'Measured net weight is blank.';
+  if(fields.some(v=>filled(v)&&strictNum(v)===null))return 'Net weight has an invalid or negative number.';
+  return netSum(n)>0?'':'Net weight must be more than zero.';
+}
+const netSum=n=>n.mode==='g'?(strictNum(n.g)||0):(strictNum(n.lb)||0)*453.592+(strictNum(n.oz)||0)*28.3495;
+function netGrams(n){const fields=n.mode==='g'?[n.g]:[n.lb,n.oz];return fields.some(v=>filled(v)&&strictNum(v)===null)?0:netSum(n);}
 function netText(n){
   const g=netGrams(n);if(!(g>0))return 'Net Wt. ______';
   let oz=g/28.3495;let lb=Math.floor(oz/16+1e-6);oz=Math.round((oz-lb*16)*10)/10;if(oz>=16){lb++;oz=0;}
@@ -1275,29 +1361,26 @@ function labelData(rec){
   if(rec.final)return rec.final.data;
   const s=settingsNow(),c=calcRecord(rec);
   return{name:rec.name,description:rec.description,tagline:s.tagline,ingredients:c.ingredients,
-    contains:rec.containsOverride??containsSentence(c.allergens),mayContain:rec.mayContain.trim(),
+    contains:containsSentence(c.allergens),mayContain:'',mfrCross:c.mfrCross.join(' '),kitchenCross:sentence(rec.kitchenCross||''),
     storage:rec.storageChoice==='custom'?rec.storageCustom.trim():STORAGE_OPTIONS[rec.storageChoice]||'',
     net:netText(rec.net),date:rec.dateByHand?'':dateText(rec.date),producer:producerLines(s),statement:s.statement,statementPt:+s.statementPt||10,
     size:rec.size,cw:+rec.cw||6,ch:+rec.ch||4};
 }
-const CHECKS=['All actual ingredients are included.','Unused components are excluded.','Ingredient quantities reflect actual production.','Commercial ingredient lists match the packages I used.','Ingredient order is correct.','Allergens are accurate.','Cross-contact statement is accurate.','Producer information is complete.','Net weight is the measured weight of this finished cake, without packaging.','Storage instructions are appropriate.','The legal statement and label requirements have been checked against current rules.','I have confirmed this product qualifies for a nutrition-labeling exemption, and the label makes no nutrition or health claims.'];
+const CHECKS=['All actual ingredients are included.','Unused components are excluded.','Ingredient quantities reflect actual production.','Commercial ingredient lists match the packages I used.','Ingredient order is correct.','Allergens are accurate.','Manufacturer and kitchen cross-contact statements are accurate.','Producer information is complete.','Net weight is the measured weight of this finished cake, without packaging.','Storage instructions are appropriate.','The legal statement and label requirements have been checked against current rules.','I have confirmed this product qualifies for a nutrition-labeling exemption, and the label makes no nutrition or health claims.'];
+const statementVerified=s=>!!(s.statementVerified&&s.statementVerified.text===s.statement);
+/* ticks on the checklist are only valid for the exact facts that were on screen */
+function checkSig(rec){const c=calcRecord(rec);return hash(JSON.stringify([labelData(rec),c.used,c.allergenList.map(a=>[a.name,a.sig,a.removed,a.correction]),c.added,settingsNow().statementVerified||null]));}
 function missingFields(rec){
   const s=settingsNow(),c=calcRecord(rec),d=labelData(rec),out=[];
   if(!rec.name.trim())out.push('Product name');
   if(!rec.description.trim())out.push('Product description');
   if(!c.items.length)out.push('At least one ingredient');
   out.push(...c.problems);
-  const unspecified=c.allergens.filter(a=>a.includes('(specify'));
-  if(rec.containsOverride==null&&unspecified.length)out.push('Name the specific nut, fish or shellfish: edit the Contains statement.');
-  if(rec.containsOverride!=null){
-    const low=rec.containsOverride.toLowerCase();
-    const gone=c.allergens.filter(a=>!a.includes('(specify')&&!low.includes(a.toLowerCase().replace(/s$/,'')));
-    if(gone.length&&!rec.allowOmit)out.push(`Your Contains statement leaves out: ${gone.join(', ')}. Add them, or tick the override box.`);
-    if(/specify/i.test(low))out.push('Replace "(specify…)" with the actual nut, fish or shellfish.');
-  }
-  if(!rec.mayContain.trim()&&!rec.noCross)out.push('Cross-contact statement (or confirm there is none)');
+  if(c.estimates.length)out.push(`${c.estimates.length} estimated weight${c.estimates.length>1?'s':''} not confirmed`);
+  if(!String(rec.kitchenCross||'').trim()&&!rec.noKitchen)out.push('Kitchen cross-contact statement (or confirm there is none)');
   for(const[k,n]of[['legalName','Producer legal name'],['street','Street address (Settings)'],['city','City'],['state','State'],['zip','ZIP code'],['statement','Legal statement']])if(!String(s[k]).trim())out.push(n);
-  if(!(netGrams(rec.net)>0))out.push('Measured net weight');
+  if(!statementVerified(s))out.push('Verify the legal statement wording (Settings)');
+  if(netError(rec.net))out.push(netError(rec.net));
   if(!rec.dateByHand&&!dateText(rec.date))out.push('Preparation date');
   if(!d.storage)out.push('Storage instructions');else if(!rec.storageConfirmed)out.push('Confirm the storage instructions');
   if(!measureLabel(d).fits)out.push('Label text does not fit this size. Choose a larger size.');
@@ -1351,7 +1434,7 @@ function newRecord(snap){
   const s=settingsNow();
   return{id:uid(),created:new Date().toISOString(),name:snap.name,description:snap.description,original:clone(snap),
     components:snap.components.map(c=>({name:c.name,included:true,portion:100,rows:c.items.map(i=>({include:true,pid:s.defaults[i.key]||i.key,qty:i.qty,unit:i.unit,grams:''}))})),
-    containsOverride:null,allowOmit:false,mayContain:s.crossContact,noCross:false,net:{mode:'lb',lb:'',oz:'',g:''},date:'',dateByHand:false,
+    corrections:{},added:[],kitchenCross:s.crossContact,noKitchen:false,checksSig:'',net:{mode:'lb',lb:'',oz:'',g:''},date:'',dateByHand:false,
     storageChoice:s.storage||'',storageCustom:'',storageConfirmed:false,size:s.size,cw:6,ch:5,mono:false,copies:1,paper:'label',checks:[],final:null};
 }
 function startLabel(snap){editing=newRecord(snap);showTab('labels');window.scrollTo(0,0);}
@@ -1384,65 +1467,94 @@ function renderSaved(){
 
 /* ── product (commercial ingredient) editor ── */
 function editProduct(p,done){
-  const d=clone(p);
+  const d=clone(p),before=clone(p);
+  for(const k of['rawPaste','containsText','gPerPackage'])d[k]=d[k]||'';
+  if(!d.gPerPackage&&String(d.key).startsWith('pud_')&&d.gPerEach){d.gPerPackage=d.gPerEach;d.gPerEach='';}
+  let reviewed=!d.rawPaste.trim(),unassigned='';
   const close=()=>overlay.remove();
   const status=el('div',{class:'api-hint'});
   const verified=checkbox('I checked this against the package I actually use (verified)',d.verified,v=>d.verified=v);
-  const unverify=()=>{d.verified=false;verified.querySelector('input').checked=false;};
+  const reviewBox=checkbox('I reviewed the parsed list, allergen declaration and cross-contact statement',reviewed,v=>reviewed=v);
+  const untick=box=>{box.querySelector('input').checked=false;};
+  const unverify=()=>{d.verified=false;untick(verified);};
+  const changed=()=>{unverify();if(d.rawPaste.trim()){reviewed=false;untick(reviewBox);}sync();};
   const nine=['Milk','Eggs','Wheat','Soy','Peanuts','Sesame'];
   const others=()=>d.contains.filter(a=>!nine.includes(a));
   let ta,mc,otherI,boxes;
-  const sync=()=>{for(const[n,l]of boxes)l.querySelector('input').checked=d.contains.includes(n);otherI.querySelector('input').value=others().join(', ');
-    status.textContent='Allergens that will be declared: '+(sortAllergens(productAllergens(d)).join(', ')||'none detected');};
-  boxes=nine.map(n=>[n,checkbox(n,d.contains.includes(n),v=>{d.contains=v?[...d.contains,n]:d.contains.filter(a=>a!==n);unverify();sync();})]);
-  otherI=field('Specific tree nuts, fish or shellfish (comma separated)',others().join(', '),v=>{d.contains=[...d.contains.filter(a=>nine.includes(a)),...v.split(',').map(x=>x.trim()).filter(Boolean)];unverify();status.textContent='Allergens that will be declared: '+sortAllergens(productAllergens(d)).join(', ');});
-  ta=field('Manufacturer ingredient list (type or paste the whole panel)',d.ingredients,v=>{d.ingredients=v;unverify();},{tag:'textarea',rows:'6'});
-  const tidy=()=>{const r=parsePasted(d.ingredients);d.ingredients=r.ingredients;d.contains=[...new Set([...d.contains,...r.contains])];if(r.mayContain)d.mayContain=r.mayContain;ta.querySelector('textarea').value=d.ingredients;mc.querySelector('textarea').value=d.mayContain;sync();
-    if(r.containsText||r.mayContain)status.textContent+=` · Moved out of the list: ${[r.containsText,r.mayContain].filter(Boolean).join(' ')}`;};
-  ta.querySelector('textarea').addEventListener('change',tidy);
-  mc=field('Manufacturer cross-contact warning (only if printed on the package)',d.mayContain,v=>{d.mayContain=v;unverify();},{tag:'textarea',rows:'2'});
+  const extra=el('div',{class:'api-hint'});
+  function sync(){for(const[n,l]of boxes)l.querySelector('input').checked=d.contains.includes(n);
+    status.textContent=`Manufacturer-declared: ${sortAllergens(declaredAllergens(d)).join(', ')||'none'} · Auto-detected: ${sortAllergens(detectedAllergens(d).filter(a=>!d.contains.includes(a))).join(', ')||'none'}`;
+    extra.textContent=[d.containsText?'Declaration found: “'+d.containsText+'”':'',unassigned?'Not placed in any field (check it): “'+unassigned+'”':''].filter(Boolean).join(' · ');}
+  boxes=nine.map(n=>[n,checkbox(n,d.contains.includes(n),v=>{d.contains=v?[...d.contains,n]:d.contains.filter(a=>a!==n);changed();})]);
+  otherI=field('Specific tree nuts, fish or shellfish (comma separated)',others().join(', '),v=>{d.contains=[...d.contains.filter(a=>nine.includes(a)),...v.split(',').map(x=>x.trim()).filter(Boolean)];changed();});
+  const put=(node,v)=>{node.querySelector('input,textarea').value=v;};
+  const raw=field('Original package text, kept exactly as pasted',d.rawPaste,v=>{d.rawPaste=v;reviewed=false;untick(reviewBox);unverify();},{tag:'textarea',rows:'5'});
+  const parse=()=>{if(!d.rawPaste.trim())return;const r=parsePasted(d.rawPaste);
+    Object.assign(d,{ingredients:r.ingredients,contains:r.contains,containsText:r.containsText,mayContain:r.mayContain});unassigned=r.unassigned;
+    put(ta,d.ingredients);put(mc,d.mayContain);put(otherI,others().join(', '));reviewed=false;untick(reviewBox);unverify();sync();};
+  raw.querySelector('textarea').addEventListener('change',parse);
+  ta=field('Parsed ingredient list (this prints)',d.ingredients,v=>{d.ingredients=v;changed();},{tag:'textarea',rows:'5'});
+  mc=field('Manufacturer cross-contact warning (only if printed on the package)',d.mayContain,v=>{d.mayContain=v;changed();},{tag:'textarea',rows:'2'});
+  const num=(label,k)=>field(label,d[k],v=>{d[k]=v;},{inputmode:'decimal'});
+  const weights=[num('Grams per 1 item (cookie, candy)','gPerEach'),num('Grams per 1 package','gPerPackage'),num('Density: grams per 1 cup','gPerCup')];
+  const generic=[CUP_G[d.key]?`1 cup = ${CUP_G[d.key]} g`:'',EACH_G[d.key]?`1 ${String(d.key).startsWith('pud_')?'packet':'item'} = ${EACH_G[d.key]} g`:''].filter(Boolean).join(', ');
+  const genericBox=checkbox(`Use the generic reference for this brand (${generic}); I checked it is close enough`,d.genericOk,v=>d.genericOk=v);
+  const brandF=field('Brand',d.brand,v=>{d.brand=v;d.genericOk=false;untick(genericBox);unverify();});
   const overlay=el('div',{class:'overlay'},el('div',{class:'sheet'},
     el('div',{class:'recipe-title'},'Ingredient Info'),
-    field('Product name',d.productName,v=>d.productName=v),field('Brand',d.brand,v=>{d.brand=v;unverify();}),
+    field('Product name',d.productName,v=>d.productName=v),brandF,
     field('Name printed on label (common name)',d.labelName,v=>d.labelName=v),
-    checkbox('Single ingredient: print only the common name (no sub-ingredient list)',d.single,v=>{d.single=v;unverify();sync();}),
-    ta,el('div',{class:'fld-label'},'Manufacturer “Contains” allergens'),el('div',{class:'check-grid'},boxes.map(b=>b[1])),otherI,mc,
-    el('div',{class:'row-2'},field('Grams per 1 cup',d.gPerCup,v=>d.gPerCup=v,{inputmode:'decimal'}),field('Grams per 1 item/packet',d.gPerEach,v=>d.gPerEach=v,{inputmode:'decimal'})),
-    status,verified,
+    checkbox('Single ingredient: print only the common name (no sub-ingredient list)',d.single,v=>{d.single=v;changed();}),
+    raw,btn('Parse into fields below',parse),
+    el('div',{class:'recipe-section-title',style:'margin-top:18px'},'Review'),ta,el('div',{class:'fld-label'},'Manufacturer-declared allergens (“Contains”)'),el('div',{class:'check-grid'},boxes.map(b=>b[1])),otherI,mc,extra,status,reviewBox,
+    el('div',{class:'recipe-section-title',style:'margin-top:18px'},'Weights for this brand'),weights,generic?genericBox:null,
+    verified,
     btn('Save Ingredient',()=>{
-      tidy();
       if(!d.labelName.trim())return alert('Enter the name to print on the label.');
-      if(d.verified&&!d.single&&!d.ingredients.trim())return alert('Paste the ingredient list, or tick "Single ingredient", before marking it verified.');
-      // parsing above must not silently clear a verification the user just ticked
-      d.verified=verified.querySelector('input').checked;
+      for(const[k,n]of[['gPerEach','Item weight'],['gPerPackage','Package weight'],['gPerCup','Density']])if(filled(d[k])&&!(strictNum(d[k])>0))return alert(n+' must be a number above zero, or left blank.');
+      if(d.rawPaste.trim()&&!reviewed)return alert('Review the parsed list, allergen declaration and cross-contact statement, then tick the review box.');
+      if(d.verified&&!d.single&&!d.ingredients.trim())return alert('Paste or type the ingredient list, or tick "Single ingredient", before marking it verified.');
+      // weights belong to a brand: a changed brand cannot keep the previous brand's figures
+      if(PRODUCTS[before.id]&&String(before.brand).trim().toLowerCase()!==d.brand.trim().toLowerCase())for(const k of['gPerEach','gPerPackage','gPerCup'])if(d[k]===before[k])d[k]='';
+      const dropped=PRODUCTS[before.id]?before.contains.filter(a=>!d.contains.includes(a)):[];
+      if(dropped.length){
+        const why=prompt(`You removed manufacturer-declared: ${dropped.join(', ')}. Why? (required, at least 8 characters)`);
+        if(!why||why.trim().length<8)return alert('Not saved. A written reason is required to remove a declared allergen.');
+        d.history=[...(d.history||[]),{at:new Date().toISOString(),removed:dropped,reason:why.trim()}];
+      }
       if(saveProduct(d)){close();done(d);}
     },'label-btn'),btn('Cancel',close,'copy-btn')));
   document.body.append(overlay);sync();
 }
-function blankProduct(from){return{id:'p_'+uid(),key:from?from.key:null,productName:from?from.productName:'',brand:'',labelName:from?from.labelName:'',ingredients:'',single:false,contains:[],mayContain:'',gPerCup:'',gPerEach:'',verified:false};}
+function blankProduct(from){return{id:'p_'+uid(),key:from?from.key:null,productName:from?from.productName:'',brand:'',labelName:from?from.labelName:'',ingredients:'',single:false,contains:[],mayContain:'',gPerCup:'',gPerEach:'',gPerPackage:'',genericOk:false,rawPaste:'',containsText:'',history:[],verified:false};}
 
 /* ── label editor ── */
 let live={};
-function touched(){editing.checks=[];editing.dirty=true;live.checks&&live.checks.forEach(c=>c.querySelector('input').checked=false);refresh();}
+function touched(){editing.checks=[];persist(editing);live.checks&&live.checks.forEach(c=>c.querySelector('input').checked=false);refresh();}
 let refreshTimer=null;
 function refresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(refreshNow,120);}
 async function refreshNow(){
   const rec=editing;if(!rec||rec.final||!live.order||!live.order.isConnected)return;
   await loadLabelFonts();if(rec!==editing)return;
-  if(rec.dirty){rec.dirty=false;persist(rec);} // drafts autosave: phones reload tabs without warning
   const c=calcRecord(rec),d=labelData(rec);
-  live.rows.forEach(({row,node})=>{const p=getProduct(row.pid),g=rowGrams(row);
-    node.placeholder=g==null?'enter grams':String(Math.round(toGrams(row.qty,row.unit,p)??g));
-    const msg=[g==null?'⚠ weight unknown':'',productComplete(p)?'✓ verified':'⚠ needs verification'].filter(Boolean).join(' · ');
-    node.closest('.ing-row').querySelector('.ing-status').textContent=msg;
-    node.closest('.ing-row').classList.toggle('bad',row.include&&(g==null||!productComplete(p)));});
+  if(rec.checks.some(Boolean)&&rec.checksSig!==checkSig(rec)){rec.checks=[];live.checks.forEach(x=>x.querySelector('input').checked=false);persist(rec);}
+  live.rows.forEach(({row,node,comp,status,zero,accept})=>{
+    const p=getProduct(row.pid),w=rowWeight(row),conv=convert(row.qty,row.unit,p);
+    node.placeholder=conv.g==null?'enter grams':String(Math.round(conv.g*10)/10);
+    const g=w.g==null?'':Math.round(w.g*10)/10+' g';
+    status.textContent=[w.error?'✖ '+w.error:{measured:'● MEASURED '+g+' (your scale)',recipe:'○ RECIPE WEIGHT '+g,entered:'○ ENTERED WEIGHT '+g,estimate:`≈ ESTIMATE ${g} (${w.basis==='brand'?'this brand’s conversion':'generic reference'})`}[w.status],productComplete(p)?'✓ verified':'⚠ needs verification'].join(' · ');
+    zero.style.display=w.g===0?'flex':'none';
+    accept.style.display=w.status==='estimate'?'flex':'none';accept.querySelector('input').checked=!!w.accepted;
+    status.closest('.ing-row').classList.toggle('bad',row.include&&comp.included&&(!!w.error||!!w.needsZero||!productComplete(p)||!w.accepted));});
+  live.zeroes.forEach(({comp,box})=>box.style.display=strictNum(comp.portion)===0?'flex':'none');
+  live.estimates.textContent='';
+  if(c.estimates.length)live.estimates.append(el('div',{class:'warn-box'},`${c.estimates.length} estimated weight${c.estimates.length>1?'s':''} awaiting confirmation. Weigh and type grams, or accept:`,
+    c.estimates.map(e=>el('div',{},`${e.title}: ${e.qty} ${e.unit} ≈ ${Math.round(e.g*10)/10} g`)),
+    btn('Accept all estimates listed',()=>{c.estimates.forEach(e=>e.row.accepted=e.sig);touched();})));
   live.order.textContent='';
   live.order.append(...c.items.map((i,n)=>el('div',{class:'pricing-row'},el('span',{},`${n+1}. ${i.name}`),el('span',{class:'pricing-row-label'},i.unknown?'weight unknown':Math.round(i.grams*10)/10+' g'))));
   c.warnings.forEach(w=>live.order.append(el('div',{class:'warn-box'},'⚠ '+w)));
-  live.detected.textContent='Detected from ingredients: '+(c.allergens.join(', ')||'none');
-  if(rec.containsOverride==null&&document.activeElement!==live.contains)live.contains.value=containsSentence(c.allergens);
-  live.suggest.textContent='';
-  c.cross.filter(x=>!rec.mayContain.includes(x)).forEach(x=>live.suggest.append(btn('+ Add package warning: '+x,()=>{rec.mayContain=(rec.mayContain+' '+x).trim();live.cross.value=rec.mayContain;touched();})));
+  drawAllergens(rec,c);
   const perish=rec.components.some((k,i)=>k.included&&k.rows.some(r=>r.include&&/^(creamcheese|coolwhip|milk|cream|bettercreme|butter|scm|evap|sourcream|egg|strawberries|blueberries|banana|curd|pie_)/.test(getProduct(r.pid).key||'')&&(i>0)));
   live.recommend.textContent=perish?'Recommended: Keep refrigerated (dairy, egg or fresh items in the filling, frosting or topping). Confirm below.':'No automatic recommendation. A baked cake is not automatically shelf-stable; decide and confirm.';
   drawPreview(d,live.canvas,live.fit,rec.mono);
@@ -1472,24 +1584,57 @@ function rowNode(rec,comp,row){
   const opts=allProducts().map(p=>[p.id,productTitle(p)]);
   if(!opts.some(o=>o[0]===row.pid))opts.unshift([row.pid,productTitle(getProduct(row.pid))]);
   const inc=el('input',{type:'checkbox','aria-label':'Include ingredient'});inc.checked=row.include;inc.addEventListener('change',()=>{row.include=inc.checked;touched();});
-  const sel=selectBox(null,opts,row.pid,v=>{row.pid=v;row.grams='';gram.value='';touched();},{'aria-label':'Product (change to substitute)'});
   const q=el('input',{class:'fld',type:'number',inputmode:'decimal',step:'any',min:'0','aria-label':'Quantity'});q.value=row.qty;
-  q.addEventListener('input',()=>{row.qty=q.value;row.grams='';gram.value='';touched();});
-  const unit=selectBox(null,UNIT_LIST.map(u=>[u,u]),row.unit,v=>{row.unit=v;row.grams='';gram.value='';touched();},{'aria-label':'Unit'});
   const gram=el('input',{class:'fld',type:'number',inputmode:'decimal',step:'any',min:'0','aria-label':'Grams'});gram.value=row.grams;
-  gram.addEventListener('input',()=>{row.grams=gram.value;touched();});
-  live.rows.push({row,node:gram});
+  const typed=i=>i.validity&&i.validity.badInput?'invalid':i.value; // a half-typed or non-number is an error, not "blank"
+  const changed=()=>{row.grams='';gram.value='';row.zeroOk=false;row.edited=true;touched();};
+  const sel=selectBox(null,opts,row.pid,v=>{
+    const differs=getProduct(v).key!==getProduct(row.pid).key||!getProduct(v).key;
+    row.pid=v;if(differs){row.qty='';q.value='';} // another ingredient: its amount must be entered, not inherited
+    changed();},{'aria-label':'Product (change to substitute)'});
+  q.addEventListener('input',()=>{row.qty=typed(q);changed();});
+  const unit=selectBox(null,UNIT_LIST.map(u=>[u,u]),row.unit,v=>{row.unit=v;changed();},{'aria-label':'Unit'});
+  gram.addEventListener('input',()=>{row.grams=typed(gram);row.zeroOk=false;touched();});
+  const status=el('div',{class:'ing-status'});
+  const zero=checkbox('Confirm zero used (leave this off the label)',row.zeroOk,x=>{row.zeroOk=x;touched();});
+  const accept=checkbox('Accept this estimate',false,x=>{const w=rowWeight(row);row.accepted=x?w.sig:'';touched();});
+  zero.style.display=accept.style.display='none';
+  live.rows.push({row,node:gram,comp,status,zero,accept});
   return el('div',{class:'ing-row'},el('div',{class:'ing-top'},inc,sel),
-    el('div',{class:'ing-nums'},el('label',{},el('span',{class:'fld-label'},'Qty'),q),el('label',{},el('span',{class:'fld-label'},'Unit'),unit),el('label',{},el('span',{class:'fld-label'},'Grams'),gram)),
-    el('div',{class:'ing-status'}),
+    el('div',{class:'ing-nums'},el('label',{},el('span',{class:'fld-label'},'Qty'),q),el('label',{},el('span',{class:'fld-label'},'Unit'),unit),el('label',{},el('span',{class:'fld-label'},'Weighed g'),gram)),
+    status,accept,zero,
     btn('Edit info',()=>editProduct(getProduct(row.pid),()=>openEditor())),
     btn('New brand',()=>editProduct(blankProduct(getProduct(row.pid)),p=>{
-      const old=getProduct(row.pid);row.pid=p.id;row.grams='';
+      const old=getProduct(row.pid);row.pid=p.id;row.grams='';row.edited=true;
       if(old.key){const s=settingsNow();s.defaults={...s.defaults,[old.key]:p.id};save(LS.settings,s);}
       openEditor();})));
 }
+/* allergens: every one is listed with where it came from; nothing disappears silently */
+function drawAllergens(rec,c){
+  const box=live.allergens;box.textContent='';
+  const ask=(a)=>{const why=prompt(`Why is ${a.name} a false detection? Name what you checked (at least 8 characters).`,a.correction?a.correction.reason:'');
+    if(why===null)return;if(why.trim().length<8)return alert('A written reason of at least 8 characters is required.');
+    rec.corrections={...rec.corrections,[a.name]:{reason:why.trim(),sig:a.sig,at:new Date().toISOString()}};touched();};
+  for(const a of c.allergenList){
+    const declared=a.declared.length>0;
+    box.append(el('div',{class:'ing-row'+(a.stale?' bad':''),'data-allergen':a.name},
+      el('div',{class:'list-title'},a.removed?el('s',{},a.name):a.name),
+      el('div',{class:'ing-status'},declared?'MANUFACTURER-DECLARED: '+[...new Set(a.declared)].join(', '):'AUTO-DETECTED: '+[...new Set(a.detected)].join(', ')),
+      declared&&a.detected.length?el('div',{class:'ing-status'},'Also auto-detected: '+[...new Set(a.detected)].join(', ')):null,
+      a.removed?el('div',{class:'api-hint'},'Removed as a false detection. Reason: '+a.correction.reason):null,
+      a.stale?el('div',{class:'api-hint'},'Ingredients changed since you wrote: “'+a.correction.reason+'”. It is declared again until you review it.'):null,
+      a.locked?el('div',{class:'api-hint'},declared?'Locked. It cannot be removed here.':'Locked until the exact one is named.')
+        :btn(a.removed?'Restore it':a.stale?'Review correction':'Mark as false detection',()=>{if(a.removed){delete rec.corrections[a.name];touched();}else ask(a);}),
+      a.stale?btn('Drop correction',()=>{delete rec.corrections[a.name];touched();}):null));
+  }
+  if(!c.allergenList.length)box.append(el('div',{class:'api-hint'},'No allergens declared or detected.'));
+  for(const n of c.added)box.append(el('div',{class:'ing-row'},el('div',{class:'list-title'},n),el('div',{class:'ing-status'},'ADDED BY YOU'),btn('Remove my addition',()=>{rec.added=rec.added.filter(x=>x!==n);touched();})));
+  box.append(el('div',{class:'recipe-item'},'Label will read: '+(c.allergens.length?'Contains: '+containsSentence(c.allergens):'(no Contains statement)')));
+  live.mfr.textContent='';
+  live.mfr.append(...(c.mfrCross.length?c.mfrCross.map(x=>el('div',{class:'recipe-item'},x)):[el('div',{class:'api-hint'},'None on the included products.')]));
+}
 function renderLabels(){
-  const v=$('view-labels');v.textContent='';live={rows:[]};
+  const v=$('view-labels');v.textContent='';live={rows:[],zeroes:[]};
   if(editing)return editing.final?renderFinal(v):renderEditor(v);
   const all=list_(LS.labels).sort((a,b)=>String(b.saved).localeCompare(a.saved));
   const results=el('div',{});
@@ -1500,15 +1645,29 @@ function renderLabels(){
       btn(r.final?'View / Reprint':'Edit',()=>{editing=clone(r);renderLabels();window.scrollTo(0,0);}),
       r.final?btn('Edit',()=>{editing=copyRecord(r,'revision');renderLabels();}):null,
       btn('Duplicate',()=>{editing=copyRecord(r,'order');renderLabels();}),
-      btn('Variation',()=>{const n=prompt('Name for the variation:',r.name+' (variation)');if(n){editing=copyRecord(r,'order');editing.name=n;renderLabels();}}),
+      btn('Variation',()=>{const n=prompt('Name for the variation:',r.name+' (variation)');if(n){editing=copyRecord(r,'order');editing.name=n;persist(editing);renderLabels();}}),
       btn('Delete',()=>{if(confirm(`Delete the label for "${r.name}" and its production record?`)){save(LS.labels,list_(LS.labels).filter(x=>x.id!==r.id));renderLabels();}},'mini-btn danger')))
       :[el('div',{class:'recipe-item'},all.length?'No matches.':'No labels yet. Generate a recipe, then tap Generate Ingredient Label.')]));};
   v.append(panel('🏷 Saved Labels & Production History',field('Search by cake name',search,x=>{search=x;show();}),results));show();
 }
+/* drafts made before this version: move old fields across; a hand-edited Contains text is discarded, visibly */
+function migrate(r){
+  if(r.kitchenCross===undefined){r.kitchenCross=r.mayContain||'';r.noKitchen=!!r.noCross;
+    if(r.mayContain)r.notice='Your earlier cross-contact text is now under Kitchen warning. Delete anything in it that came from a package: package warnings print on their own.';}
+  if(r.containsOverride!=null)r.notice=((r.notice||'')+' Your earlier hand-edited Contains statement was removed. Review the allergens.').trim();
+  delete r.containsOverride;delete r.allowOmit;delete r.mayContain;delete r.noCross;
+  r.corrections=r.corrections||{};r.added=r.added||[];r.checks=r.checks||[];
+  return r;
+}
 /* duplicates and revisions are new drafts; finalized originals are never modified */
 function copyRecord(r,mode){
-  const n=clone(r);n.id=uid();n.created=new Date().toISOString();n.final=null;n.checks=[];
+  const n=clone(r);n.id=uid();n.created=new Date().toISOString();n.final=null;n.checks=[];n.checksSig='';
+  migrate(n);
+  for(const p of(r.final&&r.final.products)||[])if(!ING[p.id]&&!PRODUCTS[p.id]&&n.components.some(c=>c.rows.some(x=>x.pid===p.id)))saveProduct({...clone(p),verified:false});
+  for(const c of n.components)for(const x of c.rows)x.accepted='';
+  for(const k in n.corrections)n.corrections[k].sig=''; // every earlier correction must be reviewed again
   if(mode==='order'){n.date='';n.net={mode:n.net.mode,lb:'',oz:'',g:''};n.storageConfirmed=false;}
+  persist(n); // a copy exists as soon as it is made, even if nothing is changed
   return n;
 }
 function persist(rec){rec.saved=new Date().toISOString();const all=list_(LS.labels),i=all.findIndex(x=>x.id===rec.id);if(i<0)all.push(rec);else all[i]=rec;return save(LS.labels,all);}
@@ -1520,6 +1679,9 @@ function sizeControls(rec,onChange){
 }
 function renderEditor(v){
   const rec=editing;
+  migrate(rec);
+  if(rec.checks.some(Boolean)&&rec.checksSig!==checkSig(rec))rec.checks=[];
+  if(rec.notice)v.append(el('div',{class:'warn-box'},rec.notice));
   v.append(btn('← All labels',()=>{editing=null;renderLabels();},'copy-btn'),
     panel('1 · Product',field('Product name',rec.name,x=>{rec.name=x;touched();}),field('Brief description',rec.description,x=>{rec.description=x;touched();},{tag:'textarea',rows:'2'})));
   const comps=panel('2 · What you actually used',el('div',{class:'api-hint'},'Uncheck what you skipped. “% used” is the share of the prepared batch that went on the cake. Quantities are what you prepared.'),
@@ -1527,27 +1689,26 @@ function renderEditor(v){
       const body=el('div',{},c.rows.map(r=>rowNode(rec,c,r)),btn('+ Add ingredient',()=>{c.rows.push({include:true,pid:'sugar',qty:'',unit:'g',grams:''});openEditor();}),
         btn('+ New product',()=>editProduct(blankProduct(),p=>{c.rows.push({include:true,pid:p.id,qty:'',unit:'g',grams:''});openEditor();})));
       body.style.display=c.included?'block':'none';
-      const portion=field('% used',c.portion,x=>{c.portion=x;touched();},{type:'number',inputmode:'decimal',min:'0',step:'any'});
-      return el('div',{class:'comp'},checkbox(c.name,c.included,x=>{c.included=x;body.style.display=x?'block':'none';touched();}),portion,body);
+      const zero=checkbox('Confirm none of this component was used',c.zeroOk,x=>{c.zeroOk=x;touched();});zero.style.display='none';live.zeroes.push({comp:c,box:zero});
+      const portion=field('% used',c.portion,(x,i)=>{c.portion=i.validity&&i.validity.badInput?'invalid':x;c.zeroOk=false;zero.querySelector('input').checked=false;touched();},{type:'number',inputmode:'decimal',min:'0',step:'any'});
+      return el('div',{class:'comp'},checkbox(c.name,c.included,x=>{c.included=x;body.style.display=x?'block':'none';touched();}),portion,zero,body);
     }),
     btn('+ Add component',()=>{const n=prompt('Component name (e.g. Drizzle, Topping):');if(n){rec.components.push({name:n,included:true,portion:100,rows:[{include:true,pid:'sugar',qty:'',unit:'g',grams:''}]});openEditor();}}),
     el('details',{},el('summary',{},'ORIGINAL RECIPE (UNCHANGED)'),rec.original.components.map(c=>el('div',{},el('div',{class:'fld-label'},c.name),c.items.map(i=>el('div',{class:'recipe-item'},`${i.qty} ${i.unit} ${productTitle(getProduct(i.key))}`))))));
   live.order=el('div',{});
-  live.detected=el('div',{class:'api-hint'});
-  live.contains=el('textarea',{class:'fld',rows:'2','aria-label':'Contains statement'});live.contains.value=rec.containsOverride??'';
-  live.contains.addEventListener('input',()=>{rec.containsOverride=live.contains.value;touched();});
-  live.cross=el('textarea',{class:'fld',rows:'2','aria-label':'Cross-contact statement',placeholder:'e.g. Made in a home kitchen that also handles peanuts.'});live.cross.value=rec.mayContain;
-  live.cross.addEventListener('input',()=>{rec.mayContain=live.cross.value;touched();});
-  live.suggest=el('div',{});
-  comps.append();
-  const allergen=panel('3 · Order & allergens',el('div',{class:'fld-label'},'Ingredient order by weight (private, never printed)'),live.order,live.detected,
-    el('div',{class:'fld-label'},'Contains statement'),live.contains,btn('Reset to automatic',()=>{rec.containsOverride=null;rec.allowOmit=false;openEditor();}),
-    checkbox('Override: my Contains statement intentionally leaves out a detected allergen',rec.allowOmit,x=>{rec.allowOmit=x;touched();}),
-    el('div',{class:'fld-label'},'Cross-contact: allergens that might have come into contact'),live.cross,live.suggest,
-    checkbox('I have confirmed there is no cross-contact to declare',rec.noCross,x=>{rec.noCross=x;touched();}));
+  live.estimates=el('div',{});comps.append(live.estimates);
+  live.allergens=el('div',{});live.mfr=el('div',{});
+  const addSel=selectBox(null,[['','Add an allergen…'],...ORDER.map(x=>[x,x])],'',v=>{if(v&&!rec.added.includes(v)){rec.added=[...rec.added,v];touched();}addSel.value='';},{'aria-label':'Add an allergen'});
+  const cross=el('textarea',{class:'fld',rows:'2','aria-label':'Kitchen cross-contact statement',placeholder:'e.g. Made in a home kitchen that also handles peanuts.'});cross.value=rec.kitchenCross;
+  cross.addEventListener('input',()=>{rec.kitchenCross=cross.value;touched();});
+  const allergen=panel('3 · Order & allergens',el('div',{class:'fld-label'},'Ingredient order by weight (private, never printed)'),live.order,
+    el('div',{class:'fld-label'},'Allergens'),live.allergens,addSel,
+    el('div',{class:'fld-label'},'Manufacturer cross-contact warnings (from packages, always printed)'),live.mfr,
+    el('div',{class:'fld-label'},'Your kitchen cross-contact warning'),cross,
+    checkbox('My kitchen has no cross-contact to declare',rec.noKitchen,x=>{rec.noKitchen=x;touched();}));
   const n=rec.net;
-  const lbBox=el('div',{class:'row-2'},field('Pounds',n.lb,x=>{n.lb=x;touched();},{type:'number',inputmode:'decimal',step:'any',min:'0'}),field('Ounces',n.oz,x=>{n.oz=x;touched();},{type:'number',inputmode:'decimal',step:'any',min:'0'}));
-  const gBox=field('Grams',n.g,x=>{n.g=x;touched();},{type:'number',inputmode:'decimal',step:'any',min:'0'});
+  const lbBox=el('div',{class:'row-2'},field('Pounds',n.lb,(x,i)=>{n.lb=i.validity&&i.validity.badInput?'invalid':x;touched();},{type:'number',inputmode:'decimal',step:'any',min:'0'}),field('Ounces',n.oz,(x,i)=>{n.oz=i.validity&&i.validity.badInput?'invalid':x;touched();},{type:'number',inputmode:'decimal',step:'any',min:'0'}));
+  const gBox=field('Grams',n.g,(x,i)=>{n.g=i.validity&&i.validity.badInput?'invalid':x;touched();},{type:'number',inputmode:'decimal',step:'any',min:'0'});
   const showNet=()=>{lbBox.style.display=n.mode==='lb'?'grid':'none';gBox.style.display=n.mode==='g'?'block':'none';};showNet();
   const dateF=field('Preparation date',rec.date,x=>{rec.date=x;touched();},{type:'date'});
   live.recommend=el('div',{class:'api-hint'});
@@ -1562,13 +1723,13 @@ function renderEditor(v){
     live.recommend,selectBox('Storage',[['','Choose…'],...Object.entries(STORAGE_OPTIONS),['custom','Custom']],rec.storageChoice,x=>{rec.storageChoice=x;rec.storageConfirmed=false;confirmS.querySelector('input').checked=false;custom.style.display=x==='custom'?'flex':'none';touched();}),custom,confirmS);
   live.canvas=el('canvas',{class:'preview','aria-label':'Label preview'});live.fit=el('div',{});
   const preview=panel('5 · Live preview',live.canvas,live.fit,...sizeControls(rec,touched),checkbox('Monochrome (black & white / thermal)',rec.mono,x=>{rec.mono=x;refresh();}));
-  live.checks=CHECKS.map((t,i)=>checkbox(t,rec.checks[i],x=>{rec.checks[i]=x;refresh();}));
+  live.checks=CHECKS.map((t,i)=>checkbox(t,rec.checks[i],x=>{rec.checks[i]=x;rec.checksSig=checkSig(rec);persist(rec);refresh();}));
   live.missing=el('div',{class:'missing'});
   live.finalize=btn('✓ Finalize Label',async()=>{
     await loadLabelFonts();
-    if(missingFields(rec).length||CHECKS.some((_,i)=>!rec.checks[i]))return refreshNow();
+    if(missingFields(rec).length||CHECKS.some((_,i)=>!rec.checks[i])||rec.checksSig!==checkSig(rec))return refreshNow();
     const data=labelData(rec),c=calcRecord(rec);
-    rec.final={at:new Date().toISOString(),data:clone(data),used:c.used,items:c.items,settings:settingsNow(),products:clone([...new Set(rec.components.flatMap(k=>k.rows.map(r=>r.pid)))].map(getProduct))};
+    rec.final={at:new Date().toISOString(),data:clone(data),used:c.used,items:c.items,allergens:clone({list:c.allergenList,added:c.added}),settings:settingsNow(),products:clone([...new Set(rec.components.flatMap(k=>k.rows.map(r=>r.pid)))].map(getProduct))};
     if(persist(rec)){renderLabels();window.scrollTo(0,0);}else rec.final=null;
   },'label-btn');
   const verify=panel('6 · Verify & finalize',live.checks,
@@ -1584,7 +1745,7 @@ function renderEditor(v){
 /* ── output ── */
 function download(blob,name){const url=URL.createObjectURL(blob),a=el('a',{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 const fileName=(d,ext)=>'CakeCo '+d.name.replace(/&/g,'and').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+' label.'+ext;
-const labelText=d=>[d.tagline,d.name,d.description,'Ingredients: '+d.ingredients,d.contains?'Contains: '+d.contains:'',d.mayContain?(/^may contain/i.test(d.mayContain)?'':'Allergen notice: ')+d.mayContain:'','Storage: '+d.storage,d.net,'Date Prepared: '+(d.date||'____________'),d.producer.join('\n'),d.statement].filter(Boolean).join('\n');
+const labelText=d=>[d.tagline,d.name,d.description,'Ingredients: '+d.ingredients,d.contains?'Contains: '+d.contains:'',d.mfrCross?'Ingredient package warnings: '+d.mfrCross:'',d.kitchenCross?'Our kitchen: '+d.kitchenCross:'',d.mayContain?(/^may contain/i.test(d.mayContain)?'':'Allergen notice: ')+d.mayContain:'','Storage: '+d.storage,d.net,'Date Prepared: '+(d.date||'____________'),d.producer.join('\n'),d.statement].filter(Boolean).join('\n');
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function printLabel(d,mono,copies,paper){
   if(isIOS){ // iPhone ignores page-size CSS, so print the exact-size PDF from the share sheet
@@ -1602,7 +1763,7 @@ function printLabel(d,mono,copies,paper){
 }
 function renderFinal(v){
   const rec=editing,d=rec.final.data;
-  const canvas=el('canvas',{class:'preview','aria-label':'Finalized label'}),note=el('div',{});
+  const canvas=el('canvas',{class:'preview','aria-label':'Finalized label'}),note=el('div',{}),blocked=el('div',{});
   const msg=el('div',{class:'api-hint'});
   const out=()=>{ // returns false when the chosen paper cannot hold this label
     if(!pagePlan(d,rec.copies,rec.paper)){msg.textContent=`⚠ A ${sizeInches(d).join(' × ')} in label does not fit on US Letter. Choose "Label stock".`;return false;}
@@ -1616,7 +1777,8 @@ function renderFinal(v){
     btn('Copy Label Text',b=>copyText(labelText(d),b,'Copy Label Text'),'copy-btn')];
   buttons.forEach(b=>b.disabled=true);
   v.append(btn('← All labels',()=>{editing=null;renderLabels();},'copy-btn'),
-    panel('Finalized label',canvas,note,
+    panel('Finalized label',canvas,note,blocked,
+      rec.allowOmit?el('div',{class:'warn-box'},'This label was finalized under the old allergen override. Check its Contains statement; make a new revision before reusing it.'):null,
       checkbox('Monochrome (black & white / thermal)',rec.mono,x=>{rec.mono=x;drawPreview(d,canvas,note,x);persist(rec);}),
       field('Number of copies',rec.copies,x=>{rec.copies=Math.min(100,Math.max(1,parseInt(x)||1));persist(rec);planInfo();},{type:'number',inputmode:'numeric',min:'1',max:'100'}),
       selectBox('Paper',[['label','Label stock (page = label size)'],['letter','US Letter sheet (multiple up)']],rec.paper,x=>{rec.paper=x;persist(rec);planInfo();}),
@@ -1625,8 +1787,13 @@ function renderFinal(v){
       btn('Edit (new revision)',()=>{editing=copyRecord(rec,'revision');renderLabels();},'copy-btn'),
       btn('Duplicate',()=>{editing=copyRecord(rec,'order');renderLabels();},'copy-btn')),
     panel('Actual ingredients used',el('div',{class:'recipe-meta'},'FINALIZED '+new Date(rec.final.at).toLocaleString()),
-      rec.final.used.map(u=>el('div',{class:'recipe-item'},`${u.component}: ${u.product}, ${u.qty} ${u.unit} at ${u.portion}% = ${Math.round(u.grams*10)/10} g`))));
-  loadLabelFonts().then(()=>{if(editing!==rec)return;drawPreview(d,canvas,note,rec.mono);buttons.forEach(b=>b.disabled=false);planInfo();});
+      rec.final.used.map(u=>el('div',{class:'recipe-item'},`${u.component}: ${u.product}, ${u.qty} ${u.unit} at ${u.portion}% = ${Math.round(u.grams*10)/10} g`+(u.status?` (${u.status==='estimate'?'confirmed estimate':u.status})`:''))),
+      ((rec.final.allergens||{}).list||[]).filter(a=>a.removed).map(a=>el('div',{class:'recipe-item'},`${a.name} removed as false detection: ${a.correction.reason}`))));
+  loadLabelFonts().then(()=>{if(editing!==rec)return;drawPreview(d,canvas,note,rec.mono);
+    const m=measureLabel(d);
+    if(!m.fits){const[w,h]=sizeInches(d);
+      blocked.append(el('div',{class:'warn-box'},`Printing and export are blocked: this label needs ${w} × ${Math.ceil(m.hIn*4)/4} in, but it is set to ${w} × ${h} in. Make a new revision and choose the larger size.`));return;}
+    buttons.forEach(b=>b.disabled=false);planInfo();});
 }
 
 /* ── ingredient database ── */
@@ -1649,6 +1816,9 @@ function renderSettings(){
   const v=$('view-settings');v.textContent='';const s=settingsNow();
   const note=el('div',{class:'api-hint'});
   const set=(k,val)=>{s[k]=val;if(save(LS.settings,s))note.textContent='✓ Saved automatically';};
+  const verifiedNote=el('div',{class:'api-hint'});
+  const showVerified=()=>{const ok=statementVerified(s);verify.querySelector('input').checked=ok;verifiedNote.textContent=ok?'Verified by you on '+new Date(s.statementVerified.at).toLocaleDateString():'⚠ Not verified. Labels cannot be finalized.';};
+  const verify=checkbox('I checked this exact wording against current Indiana law',false,x=>{set('statementVerified',x?{text:s.statement,at:new Date().toISOString()}:null);showVerified();});
   const f=(label,k,attrs)=>field(label,s[k],x=>set(k,x),attrs);
   const logo=el('img',{class:'logo-preview',alt:'Official CakeCo logo',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logoSVG(false))});
   const file=el('input',{type:'file',accept:'.json,application/json',class:'fld','aria-label':'Restore backup file'});
@@ -1656,30 +1826,41 @@ function renderSettings(){
   v.append(panel('⚙ Business Settings',f('Business name','business'),f('Tagline','tagline'),f('Producer legal name','legalName'),f('Street address','street',{autocomplete:'street-address'}),f('City','city'),
       el('div',{class:'row-2'},f('State','state'),f('ZIP code','zip',{inputmode:'numeric'})),f('Phone (optional)','phone',{type:'tel'}),f('Email (optional)','email',{type:'email'}),f('Website (optional)','website'),
       el('div',{class:'fld-label'},'Official CakeCo logo'),logo,btn('Download logo (SVG)',()=>download(new Blob([logoSVG(false)],{type:'image/svg+xml'}),'CakeCo logo.svg'),'copy-btn'),
-      f('Legal exemption statement','statement',{tag:'textarea',rows:'4'}),btn('Restore official wording',()=>{set('statement',DEFAULT_STATEMENT);renderSettings();}),
+      field('Legal exemption statement',s.statement,x=>{set('statement',x);showVerified();},{tag:'textarea',rows:'4'}),btn('Restore default wording',()=>{set('statement',DEFAULT_STATEMENT);renderSettings();}),
+      verify,verifiedNote,el('a',{class:'mini-btn',href:'https://secure.in.gov/isda/files/idoh-homestead-and-small-farm-guidance.pdf',target:'_blank',rel:'noopener',style:'display:inline-block;text-decoration:none'},'Open the state guidance'),
       f('Statement font size in points (minimum 10)','statementPt',{type:'number',min:'10',step:'0.5'}),
       selectBox('Default label size',[['6x4','6 × 4 in'],['5x3','5 × 3 in'],['4x4','4 × 4 in'],['4x2','4 × 2 in'],['letter','US Letter']],s.size,x=>set('size',x)),
       selectBox('Default storage instructions',[['','No default'],...Object.entries(STORAGE_OPTIONS)],s.storage,x=>set('storage',x)),
-      f('Default kitchen cross-contact statement (yours, optional)','crossContact',{tag:'textarea',rows:'2'}),note),
+      f('Default kitchen cross-contact statement (optional)','crossContact',{tag:'textarea',rows:'2'}),note),
     panel('💾 Backup & Restore',el('div',{class:'api-hint'},'Includes settings, saved labels, recipes, ingredient database and prices. Your API key is never included. Back up often: phone browsers can clear site data.'),
       btn('Download Backup',()=>download(new Blob([JSON.stringify(makeBackup(),null,1)],{type:'application/json'}),`CakeCo backup ${new Date().toISOString().slice(0,10)}.json`),'label-btn'),
       el('div',{class:'fld-label'},'Restore from backup file'),file));
+  showVerified();
 }
 const makeBackup=()=>({app:'cakeco',version:1,exported:new Date().toISOString(),settings:settingsNow(),products:PRODUCTS,labels:list_(LS.labels),recipes:list_(LS.recipes),prices:loadJSON('cakeco_prices'),hours:store.get('cakeco_hours'),rate:store.get('cakeco_rate')});
 function restoreBackup(text){
   let b;try{b=JSON.parse(text);}catch(e){return alert('That file is not valid JSON.');}
-  const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
-  const okLabel=r=>isObj(r)&&typeof r.id==='string'&&typeof r.name==='string'&&Array.isArray(r.components)&&r.components.every(c=>c&&Array.isArray(c.rows))&&isObj(r.net)&&isObj(r.original);
-  const okRecipe=r=>isObj(r)&&typeof r.id==='string'&&isObj(r.sel)&&isObj(r.snapshot)&&isObj(r.current);
-  const okProduct=p=>isObj(p)&&typeof p.id==='string'&&typeof p.ingredients==='string'&&typeof p.labelName==='string'&&Array.isArray(p.contains);
-  if(!isObj(b)||b.app!=='cakeco'||!Array.isArray(b.labels)||!b.labels.every(okLabel)||!Array.isArray(b.recipes)||!b.recipes.every(okRecipe)||!isObj(b.products)||!Object.values(b.products).every(okProduct)||!isObj(b.settings))return alert('That is not a complete CakeCo backup. Nothing was changed.');
-  if(!confirm(`Restore ${b.labels.length} labels, ${b.recipes.length} recipes and ${Object.keys(b.products).length} products? Settings and matching items are replaced; other items are kept.`))return;
-  const merge=(k,incoming)=>{const m=new Map(list_(k).map(x=>[x.id,x]));incoming.forEach(x=>m.set(x.id,x));return save(k,[...m.values()]);};
-  Object.assign(PRODUCTS,b.products);
-  const ok=save(LS.products,PRODUCTS)&&save(LS.settings,b.settings)&&merge(LS.labels,b.labels)&&merge(LS.recipes,b.recipes);
-  if(isObj(b.prices)){Object.assign(savedPrices,b.prices);save('cakeco_prices',savedPrices);}
+  const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),isStr=x=>typeof x==='string';
+  const okData=d=>isObj(d)&&['name','ingredients','statement','net','size'].every(k=>isStr(d[k]))&&Array.isArray(d.producer);
+  const okLabel=r=>isObj(r)&&isStr(r.id)&&isStr(r.name)&&isObj(r.net)&&isObj(r.original)&&Array.isArray(r.original.components)&&Array.isArray(r.components)&&r.components.every(c=>isObj(c)&&Array.isArray(c.rows)&&c.rows.every(x=>isObj(x)&&isStr(x.pid)))&&(!r.final||(isObj(r.final)&&okData(r.final.data)&&Array.isArray(r.final.used)));
+  const okRecipe=r=>isObj(r)&&isStr(r.id)&&isObj(r.sel)&&isObj(r.snapshot)&&Array.isArray(r.snapshot.components)&&isObj(r.current);
+  const okProduct=p=>isObj(p)&&isStr(p.id)&&isStr(p.ingredients)&&isStr(p.labelName)&&isStr(p.mayContain)&&Array.isArray(p.contains)&&p.contains.every(isStr);
+  if(!isObj(b)||b.app!=='cakeco'||!Array.isArray(b.labels)||!b.labels.every(okLabel)||!Array.isArray(b.recipes)||!b.recipes.every(okRecipe)||!isObj(b.products)||!Object.values(b.products).every(okProduct)||!isObj(b.settings)||!Object.entries(b.settings).every(([k,v])=>!(k in SETTINGS_DEFAULT)||typeof v===typeof SETTINGS_DEFAULT[k]))return alert('That is not a complete CakeCo backup. Nothing was changed.');
+  if(!confirm(`Restore ${b.labels.length} labels, ${b.recipes.length} recipes and ${Object.keys(b.products).length} products? Settings and matching products are replaced. Finalized labels already here are never overwritten.`))return;
+  const labels=new Map(list_(LS.labels).map(x=>[x.id,x]));
+  for(const x of b.labels){const have=labels.get(x.id);
+    if(have&&have.final&&JSON.stringify(have.final)!==JSON.stringify(x.final))labels.set(x.id+'-restored',{...x,id:x.id+'-restored'});
+    else labels.set(x.id,x);}
+  const recipes=new Map(list_(LS.recipes).map(x=>[x.id,x]));b.recipes.forEach(x=>recipes.set(x.id,x));
+  const writes=[[LS.products,{...PRODUCTS,...b.products}],[LS.settings,b.settings],[LS.labels,[...labels.values()]],[LS.recipes,[...recipes.values()]],['cakeco_prices',{...savedPrices,...(isObj(b.prices)?b.prices:{})}]];
+  const previous=writes.map(([k])=>[k,store.get(k)]);
+  if(!writes.every(([k,v])=>save(k,v))){
+    for(const[k,v]of previous)try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}
+    return alert('Restore failed. Your existing data was put back.');
+  }
+  PRODUCTS=loadJSON(LS.products);Object.assign(savedPrices,loadJSON('cakeco_prices'));
   if(b.hours!=null)store.set('cakeco_hours',String(b.hours));if(b.rate!=null)store.set('cakeco_rate',String(b.rate));
-  if(ok)alert('Backup restored.');editing=null;renderSettings();
+  alert('Backup restored.');editing=null;renderSettings();
 }
 for(const t in TABS)$('tab-'+t).addEventListener('click',()=>{if(t==='labels'&&editing&&$('view-labels').style.display==='block'){editing=null;}showTab(t);});
 </script>
