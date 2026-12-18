@@ -808,6 +808,7 @@ const MATCH=[[/cake mix|boxed mix/,null],[/pudding/,n=>/choc/.test(n)?'pud_choc'
 class Bad extends Error{}
 const str=(v,field,max=600)=>{if(typeof v!=='string'||!v.trim())throw new Bad('missing '+field);return v.trim().slice(0,max);};
 const strs=(v,field)=>{if(!Array.isArray(v)||!v.length)throw new Bad('missing '+field);return v.slice(0,20).map(x=>str(x,field));};
+const opt=(v,d)=>{if(typeof v==='string'&&v.trim())v=[v];if(!Array.isArray(v)||!v.length)return d;try{return strs(v,'x');}catch(e){return d;}};
 function parseItems(a,field,allowEmpty){
   if(!Array.isArray(a)||(!a.length&&!allowEmpty))throw new Bad('missing '+field);
   return a.slice(0,30).map(r=>{
@@ -847,7 +848,7 @@ function validateRecipe(j){
     icing:{name:str(j.icing_name,'icing_name',80),items:parseItems(j.icing_ingredients,'icing_ingredients'),steps:strs(j.icing_instructions,'icing_instructions'),yieldCups:Math.min(12,Math.max(1,Number(j.icing_yield_cups)||5))},
     temp,bake:[lo,hi],assembly:strs(j.assembly_instructions,'assembly_instructions'),
     decorText:strs(j.decoration_suggestions,'decoration_suggestions').join(' '),decorItems:parseItems(j.decoration_ingredients||[],'decoration_ingredients',true),
-    storage:strs(j.storage_instructions,'storage_instructions'),tips:strs(j.baking_tips,'baking_tips')
+    storage:opt(j.storage_instructions,['Refrigerate the finished cake in an airtight container; bring to room temperature before serving. (Groq gave no storage notes, so this is a generic default. Check the Food safety section.)']),tips:opt(j.baking_tips,[])
   };
 }
 function buildPrompt(flavor,icingAsk,fillingAsk){
@@ -895,6 +896,8 @@ async function generateCustom(){
   const id=++requestId, btn=$('custom-btn'), ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),90000);
   btn.disabled=true; current=null; render(); setStatus(`✨ Generating ${flavor} recipe with Groq...`);
   try{
+    let recipe;
+    for(let tries=0;tries<2;tries++){try{
     const res=await fetch(GROQ_URL,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
       body:JSON.stringify({model:GROQ_MODEL,messages:[{role:'user',content:buildPrompt(flavor,icingAsk,fillingAsk)}],max_completion_tokens:5500,temperature:0.4,reasoning_effort:'low',response_format:{type:'json_object'}})});
     if(!res.ok){let msg=`API error ${res.status}`;try{msg=(await res.json()).error.message||msg;}catch(e){}throw new Error(msg);}
@@ -902,7 +905,9 @@ async function generateCustom(){
     if(!choice||!choice.message||!choice.message.content)throw new Bad('empty response');
     if(choice.finish_reason==='length')throw new Bad('the response was cut off');
     let json;try{json=JSON.parse(choice.message.content.trim().replace(/^```(?:json)?\s*|\s*```$/g,''));}catch(e){throw new Bad('the response was not valid JSON');}
-    const recipe=validateRecipe(json); recipe.useIcing=!!icing;
+    recipe=validateRecipe(json); break;
+    }catch(e){if(!(e instanceof Bad)||tries||id!==requestId)throw e;setStatus(`✨ Groq's first answer was unusable (${e.message}). Retrying once...`);}}
+    recipe.useIcing=!!icing;
     if(id!==requestId)return;
     current={type:'custom',recipe}; clearStatus(); render();
   }catch(e){
